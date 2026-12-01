@@ -7,30 +7,32 @@
 <link rel="icon" href="data:,">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{width:100%;height:100%;overflow:hidden;background:#0b2e3a;font-family:Georgia,'Times New Roman',serif;color:#17121c}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0d3a47;font-family:'Segoe UI',Arial,'DejaVu Sans',sans-serif;color:#16283f}
   #scaler{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0}
   canvas#gl{position:absolute;left:0;top:0;width:1280px;height:800px;display:block}
   .hidden{display:none!important}
-  /* ---------- shared panel chrome ---------- */
-  .panel{background:#f4e8c8;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.35);padding:10px 12px;position:relative}
-  .panel:before{content:"";position:absolute;left:50%;top:-9px;width:52px;height:12px;margin-left:-26px;background:#c96a2c;border:2px solid #17121c}
-  .panel h3{font-size:17px;letter-spacing:.06em;border-bottom:2px solid #17121c;padding-bottom:3px;margin-bottom:6px;font-weight:700}
-  .ink{color:#17121c}.gold{color:#b97a14}.red{color:#b3341f}.teal{color:#0e5a6d}
-  .bar{height:11px;background:#d8cba6;border:2px solid #17121c;position:relative}
-  .bar>i{position:absolute;left:0;top:0;bottom:0;background:#0e7a6d}
-  .bar>i.hull{background:#3f9e4d}.bar>i.sails{background:#2b6cb0}.bar>i.crew{background:#c96a2c}.bar>i.warn{background:#b3341f}
+  /* ---------- v7.3 dossier chrome (the INKWAKE frame language): flat parchment
+     panels, thin navy borders, gold corner ticks, heavy sans headlines with a
+     navy outline, navy bold-sans labels, flat teal/red bars ---------- */
+  .panel,.tile,.wanted{background-color:#f2e3c2;background-image:linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c);background-size:11px 11px;background-position:0 0,100% 0,0 100%,100% 100%;background-repeat:no-repeat;border:2px solid #16283f;box-shadow:none;padding:10px 12px;position:relative}
+  .panel:before{display:none}
+  .panel h3{font-size:16.5px;letter-spacing:.05em;border-bottom:2px solid #16283f;padding-bottom:3px;margin-bottom:6px;font-weight:800}
+  .ink{color:#16283f}.gold{color:#b97a14}.red{color:#c23a24}.teal{color:#0e6d7e}
+  .bar{height:11px;background:#d9c9a3;border:2px solid #16283f;position:relative}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;background:#0f7d8c}
+  .bar>i.hull{background:#0f7d8c}.bar>i.sails{background:#0f7d8c}.bar>i.crew{background:#0f7d8c}.bar>i.warn{background:#c23a24}
   /* ---------- top mission strip ---------- */
-  #strip{position:absolute;left:0;top:0;width:1280px;height:40px;background:#17121c;color:#f4e8c8;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px;letter-spacing:.05em;z-index:6}
+  #strip{position:absolute;left:0;top:0;width:1280px;height:40px;background:#16283f;color:#f4e8c8;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:15.5px;font-weight:700;letter-spacing:.05em;z-index:6}
   #strip b{color:#ffd76a}
   #strip .mid{font-weight:700;color:#ffd76a}
   /* ---------- HUD ---------- */
   #hud{position:absolute;left:0;top:40px;width:1280px;height:760px;pointer-events:none;z-index:5}
   #miniPanel{position:absolute;left:14px;top:12px;width:196px}
   #miniPanel h3{font-size:15px}
-  #mini{width:168px;height:104px;display:block;margin:2px auto;background:#0d4a5a;border:2px solid #17121c}
+  #mini{width:168px;height:104px;display:block;margin:2px auto;background:#146b7d;border:2px solid #16283f}
   #miniPanel p{font-size:12.5px;line-height:1.45;letter-spacing:.03em}
   #compPanel{position:absolute;right:14px;top:12px;width:196px;text-align:center}
-  #compass{width:104px;height:104px;border:3px solid #17121c;border-radius:50%;margin:2px auto;background:#fdf6dd;position:relative}
+  #compass{width:104px;height:104px;border:3px solid #16283f;border-radius:50%;margin:2px auto;background:#f2e3c2;position:relative}
   #compass .cn{position:absolute;font-size:12px;font-weight:700}
   #needle{position:absolute;left:50%;top:50%;width:4px;height:44px;margin-left:-2px;background:#b3341f;transform-origin:50% 100%;margin-top:-44px}
   #needle:after{content:"";position:absolute;left:-5px;top:-9px;border:7px solid transparent;border-bottom:10px solid #b3341f}
@@ -40,148 +42,157 @@
   #cargoPanel{width:252px}
   #tilesPanel{width:252px;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:none;box-shadow:none;padding:0}
   #tilesPanel:before{display:none}
-  .tile{background:#f4e8c8;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.35);padding:6px 10px;text-align:center}
-  .tile .n{font-size:30px;font-weight:700;line-height:1}
-  .tile .l{font-size:11.5px;letter-spacing:.08em}
+  .tile{padding:6px 10px;text-align:center}
+  .tile .n{font-size:30px;font-weight:800;line-height:1}
+  .tile .l{font-size:11.5px;letter-spacing:.08em;font-weight:700}
   #gunsPanel{width:300px;margin-left:auto}
   .prow{display:flex;justify-content:space-between;font-size:14.5px;line-height:1.65;letter-spacing:.02em}
   .prow b{font-weight:700}
-  .dots{flex:1;border-bottom:2px dotted #8a7a52;margin:0 6px 5px}
-  #cargoBar{display:flex;height:20px;border:2px solid #17121c;background:#e8dcba;overflow:hidden}
+  .dots{flex:1;border-bottom:2px dotted #a08c5a;margin:0 6px 5px}
+  #cargoBar{display:flex;height:20px;border:2px solid #16283f;background:#e8dcba;overflow:hidden}
   #cargoBar>i{display:block;height:100%}
   .gunline{display:flex;align-items:center;gap:8px;margin:4px 0}
-  .gunline .tag{font-size:13px;font-weight:700;padding:2px 8px;background:#17121c;color:#f4e8c8;letter-spacing:.05em}
-  .gunline .tag.ready{background:#b3341f}
+  .gunline .tag{font-size:13px;font-weight:800;padding:2px 8px;background:#16283f;color:#f4e8c8;letter-spacing:.05em}
+  .gunline .tag.ready{background:#c23a24}
   .gunline .bar{flex:1}
   #radio{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);max-width:760px;text-align:center;font-style:italic;font-size:16.5px;color:#fdf6dd;text-shadow:0 2px 6px rgba(0,0,0,.75),0 0 2px #000;opacity:0;transition:opacity .4s}
-  #toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#b3341f;color:#fff;font-size:21px;font-weight:700;letter-spacing:.06em;padding:8px 22px;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.4);opacity:0;transition:opacity .3s;white-space:nowrap}
-  #prompt{position:absolute;left:50%;bottom:210px;transform:translateX(-50%);background:#17121c;color:#ffd76a;font-size:18px;font-weight:700;letter-spacing:.05em;padding:7px 18px;border:2px solid #ffd76a;opacity:0;transition:opacity .25s}
+  #toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#c23a24;color:#fff;font-size:21px;font-weight:800;letter-spacing:.06em;padding:8px 22px;border:2px solid #16283f;opacity:0;transition:opacity .3s;white-space:nowrap}
+  #prompt{position:absolute;left:50%;bottom:210px;transform:translateX(-50%);background:#16283f;color:#ffd76a;font-size:18px;font-weight:800;letter-spacing:.05em;padding:7px 18px;border:2px solid #ffd76a;opacity:0;transition:opacity .25s}
   #help{position:absolute;left:0;bottom:0;width:1280px;text-align:center;font-size:12.5px;color:rgba(253,246,221,.75);text-shadow:0 1px 3px #000;letter-spacing:.04em;z-index:4}
   .plabel{position:absolute;transform:translate(-50%,-130%);font-size:13px;font-weight:700;letter-spacing:.08em;color:#fdf6dd;text-shadow:0 1px 4px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}
   .plabel small{display:block;text-align:center;font-size:10.5px;color:#ffd76a;letter-spacing:.1em}
   /* ---------- title screen ---------- */
   #titleScr{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 120%,rgba(11,46,58,0) 30%,rgba(6,24,32,.55) 78%)}
-  #titleScr h1{font-size:104px;letter-spacing:.04em;color:#f2a93b;text-shadow:0 4px 0 #17121c,0 8px 26px rgba(0,0,0,.6);line-height:.95}
-  #titleScr h2{font-size:25px;color:#fdf6dd;letter-spacing:.34em;text-shadow:0 2px 8px #000;margin-top:4px}
+  #titleScr h1{font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:104px;letter-spacing:.02em;color:#f5a623;-webkit-text-stroke:3px #16283f;text-shadow:0 5px 0 rgba(22,40,63,.9);line-height:.95}
+  #titleScr h2{font-size:24px;font-weight:800;color:#fdf6dd;letter-spacing:.3em;text-shadow:0 2px 8px #000;margin-top:6px}
   #titleCard{margin-top:26px;width:660px;text-align:left}
   #titleCard p{font-size:15.5px;line-height:1.55}
   #titleCard .cols{display:flex;gap:18px;margin-top:8px;font-size:13.5px;line-height:1.6}
-  #sailBtn{margin-top:24px;pointer-events:auto;cursor:pointer;background:#f2a93b;border:3px solid #17121c;box-shadow:0 5px 0 #17121c;font-family:Georgia,serif;font-size:24px;font-weight:700;letter-spacing:.12em;padding:12px 42px}
-  #sailBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #17121c}
+  #sailBtn{margin-top:24px;pointer-events:auto;cursor:pointer;background:#f5a623;border:2px solid #16283f;color:#16283f;font-family:'Segoe UI',Arial,sans-serif;font-size:24px;font-weight:800;letter-spacing:.12em;padding:12px 42px}
+  #sailBtn:active{transform:translateY(2px)}
   /* ---------- port / refit panel ---------- */
   #portPanel{position:absolute;left:50%;top:118px;transform:translateX(-50%);width:880px;z-index:15;text-align:center}
   #portPanel h2{font-size:34px;letter-spacing:.05em}
   #portPanel .sub{font-size:15px;margin:2px 0 12px}
   #cards{display:flex;gap:14px;justify-content:center}
-  .card{width:262px;background:#fdf6dd;border:3px solid #17121c;padding:14px 12px;cursor:pointer;pointer-events:auto;text-align:center}
+  .card{width:262px;background:#f7ecc9;border:2px solid #16283f;padding:14px 12px;cursor:pointer;pointer-events:auto;text-align:center}
   .card:hover{background:#ffe9ad}
   .card .ic{font-size:34px}
   .card h4{font-size:18px;letter-spacing:.04em;margin:4px 0}
   .card p{font-size:13.5px;line-height:1.45;min-height:58px}
   .card .cost{font-weight:700;color:#b97a14;font-size:14.5px}
-  .card .key{display:inline-block;margin-top:8px;background:#17121c;color:#f4e8c8;font-size:12px;padding:2px 9px;letter-spacing:.1em}
+  .card .key{display:inline-block;margin-top:8px;background:#16283f;color:#f4e8c8;font-size:12px;font-weight:700;padding:2px 9px;letter-spacing:.1em}
   /* ---------- boarding panel ---------- */
-  #boardPanel{position:absolute;left:0;bottom:0;width:1280px;z-index:14;text-align:center}
-  #boardPanel .inner{margin:0 14px 12px;background:#f4e8c8;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.35);padding:12px 18px 14px}
-  #boardPanel h2{font-size:40px;letter-spacing:.05em;line-height:1}
-  #boardSub{font-size:16.5px;color:#b97a14;font-weight:700;letter-spacing:.05em;margin:2px 0 8px}
-  .bbars{display:flex;justify-content:space-between;align-items:center;gap:14px}
-  .bbars .side{flex:1;text-align:left}
+  /* v7.3 boarding layout, the reference frame's: giant outlined title top-centre,
+     the two crew bars floating over the sea at the top corners, the round log in a
+     parchment sheet across the bottom, three big buttons under it */
+  #boardPanel{position:absolute;inset:0;width:1280px;z-index:14;text-align:center;pointer-events:none}
+  #boardPanel .inner{position:absolute;left:14px;right:14px;bottom:12px;background-color:#f2e3c2;background-image:linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c);background-size:11px 11px;background-position:0 0,100% 0,0 100%,100% 100%;background-repeat:no-repeat;border:2px solid #16283f;padding:10px 18px 12px}
+  #boardPanel h2{position:absolute;top:58px;left:0;right:0;font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:62px;color:#f7ead0;-webkit-text-stroke:3px #16283f;text-shadow:0 5px 0 rgba(22,40,63,.9);letter-spacing:.01em;line-height:1}
+  #boardSub{position:absolute;top:132px;left:0;right:0;font-size:19px;color:#f5a623;-webkit-text-stroke:1px #16283f;font-weight:900;letter-spacing:.05em}
+  .bbars{position:absolute;top:178px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:flex-start}
+  .bbars .side{flex:0 0 400px;text-align:left}
   .bbars .side.r{text-align:right}
-  .bbars .who{font-size:15px;font-weight:700;letter-spacing:.04em}
-  .bbars .bar{height:15px;margin-top:3px}
-  #boardNote{font-size:14.5px;font-weight:700;color:#b3341f;letter-spacing:.05em;margin:8px 0 6px}
-  #boardLog{text-align:left;font-size:14.5px;line-height:1.5;background:#fdf6dd;border:2px solid #17121c;padding:8px 12px;min-height:74px}
-  #boardLog .rd{color:#b3341f}
+  .bbars .who{font-size:16px;font-weight:800;letter-spacing:.04em;color:#f7ead0;text-shadow:0 1px 4px #000,0 0 3px #000}
+  .bbars .bar{height:14px;margin-top:4px;background:rgba(22,40,63,.5);border-color:#16283f}
+  #boardGrape{position:absolute;top:224px;left:26px;font-size:15px;font-weight:800;color:#f5a623;letter-spacing:.04em;text-shadow:0 1px 4px #000,0 0 3px #000}
+  #boardNote{font-size:14.5px;font-weight:800;color:#c23a24;letter-spacing:.05em;margin:2px 0 6px}
+  #boardLog{text-align:left;font-size:14.5px;font-weight:600;line-height:1.5;background:#f7ecc9;border:2px solid #16283f;padding:8px 12px;min-height:74px}
+  #boardLog .rd{color:#c23a24}
   .brow{display:flex;gap:14px;justify-content:center;margin-top:10px}
-  .bbtn{pointer-events:auto;cursor:pointer;background:#fdf6dd;border:3px solid #17121c;font-family:Georgia,serif;font-size:16.5px;font-weight:700;letter-spacing:.05em;padding:9px 20px}
-  .bbtn:hover,.bbtn.sel{background:#f2a93b}
-  .bbtn .k{background:#17121c;color:#f4e8c8;font-size:12px;padding:1px 7px;margin-left:8px}
+  .bbtn{pointer-events:auto;cursor:pointer;background:#f2e3c2;border:2px solid #16283f;color:#16283f;font-family:'Segoe UI',Arial,sans-serif;font-size:16.5px;font-weight:800;letter-spacing:.05em;padding:10px 22px}
+  .bbtn:hover,.bbtn.sel{background:#ffe9ad}
+  .brow .bbtn:first-child{background:#f5a623}
+  .bbtn .k{background:#16283f;color:#f4e8c8;font-size:12px;padding:1px 7px;margin-left:8px}
   /* ---------- cover overlay (shot 1) ---------- */
   #coverOv{position:absolute;inset:0;z-index:8;pointer-events:none;text-align:center}
-  #coverOv h1{font-size:96px;color:#f2a93b;text-shadow:0 4px 0 #17121c,0 8px 24px rgba(0,0,0,.55);letter-spacing:.02em;margin-top:52px;line-height:.95}
-  #coverOv .csub{display:inline-block;background:#17121c;color:#f4e8c8;font-size:19px;font-weight:700;letter-spacing:.1em;padding:5px 20px;margin-top:6px}
-  #coverOv .ltag{display:inline-block;background:#b3341f;color:#fff;font-size:17px;font-weight:700;letter-spacing:.08em;padding:5px 16px;margin-top:300px}
-  #featsLine{position:absolute;left:50%;transform:translateX(-50%);bottom:262px;width:auto;white-space:nowrap;background:rgba(23,18,28,.88);border:2px solid #f2a93b;padding:4px 16px;font-size:15.5px;font-weight:700;letter-spacing:.08em;color:#ffd76a;text-shadow:0 2px 5px #000;z-index:20}
+  #coverOv h1{font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:86px;color:#f7ead0;-webkit-text-stroke:3px #16283f;text-shadow:0 5px 0 rgba(22,40,63,.9);letter-spacing:.01em;margin-top:52px;line-height:.95}
+  #coverOv .csub{display:inline-block;background:#16283f;color:#f4e8c8;font-size:19px;font-weight:800;letter-spacing:.1em;padding:5px 20px;margin-top:8px}
+  #coverOv .ltag{display:inline-block;background:#c23a24;color:#fff;font-size:17px;font-weight:800;letter-spacing:.08em;padding:5px 16px;margin-top:300px}
+  #featsLine{position:absolute;left:50%;transform:translateX(-50%);bottom:262px;width:auto;white-space:nowrap;background:#16283f;border:2px solid #f2a93b;padding:4px 16px;font-size:15.5px;font-weight:800;letter-spacing:.08em;color:#ffd76a;z-index:20}
   /* ---------- chart overlay (shot 2) ---------- */
   #chartOv{position:absolute;inset:0;z-index:8;pointer-events:none}
-  #chartOv h1{position:absolute;left:26px;top:52px;font-size:47px;letter-spacing:.02em;color:#17121c;text-shadow:0 1px 0 #f4e8c8}
-  #chartOv .chead{position:absolute;right:26px;top:60px;font-size:15.5px;font-weight:700;letter-spacing:.08em;color:#17121c}
+  #chartOv h1{position:absolute;left:26px;top:50px;font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:43px;letter-spacing:.01em;color:#16283f;text-shadow:0 1px 0 #f4e8c8}
+  #chartOv .chead{position:absolute;left:28px;top:104px;font-size:15.5px;font-weight:800;letter-spacing:.08em;color:#16283f;text-shadow:0 1px 0 #f4e8c8}
   #watersPanel{position:absolute;right:22px;top:104px;width:400px}
-  #watersPanel .wrow{display:flex;justify-content:space-between;gap:16px;border-bottom:1.5px solid #b8a678;padding:5px 0}
+  #watersPanel .wrow{display:flex;justify-content:space-between;gap:16px;border-bottom:1.5px solid #b8a678;padding:4px 0}
   #watersPanel .wrow:last-child{border-bottom:none}
-  #watersPanel .wn{font-size:16.5px;font-weight:700;letter-spacing:.03em}
-  #watersPanel .wt{float:right;font-size:12.5px;font-weight:700;color:#b3341f;letter-spacing:.05em}
-  #watersPanel .wd{font-size:13px}
-  .wanted{position:absolute;width:128px;background:#f4e8c8;border:3px solid #17121c;text-align:center;padding:5px 4px 7px;box-shadow:0 4px 0 rgba(10,10,20,.35)}
-  .wanted .wh{background:#b3341f;color:#fff;font-weight:700;font-size:13px;letter-spacing:.14em;padding:2px 0}
+  #watersPanel .wn{font-size:16px;font-weight:800;letter-spacing:.03em}
+  #watersPanel .wt{float:right;font-size:12.5px;font-weight:800;color:#c23a24;letter-spacing:.05em}
+  #watersPanel .wd{font-size:12.5px}
+  .wanted{position:absolute;width:128px;text-align:center;padding:5px 4px 7px}
+  .wanted .wh{background:#c23a24;color:#fff;font-weight:800;font-size:13px;letter-spacing:.14em;padding:2px 0}
   .wanted .face{font-size:30px;line-height:1.15}
-  .wanted .wn2{font-size:14.5px;font-weight:700;letter-spacing:.03em}
-  .wanted .wb{font-size:16px;color:#b3341f;font-weight:700}
+  .wanted .wn2{font-size:14.5px;font-weight:800;letter-spacing:.03em}
+  .wanted .wb{font-size:16px;color:#c23a24;font-weight:800}
   .wanted .wk{font-size:10.5px;letter-spacing:.08em}
-  #bigNums{position:absolute;left:26px;bottom:64px;display:flex;gap:34px;color:#17121c}
-  #bigNums .bn .n{font-size:56px;font-weight:700;line-height:.95}
-  #bigNums .bn .l{font-size:13.5px;letter-spacing:.1em;font-weight:700}
-  #bigNums .bn .n em{font-style:normal;color:#b3341f}
-  #capStrip{position:absolute;left:0;bottom:0;width:1280px;background:#17121c;color:#f4e8c8;text-align:center;font-size:16.5px;letter-spacing:.09em;padding:9px 0}
+  /* v7.3: the big numbers move into the right column as tiles under the waters
+     ledger, like the reference chart frame; the quantified line runs along the
+     bottom in the navy strip */
+  #bigNums{position:absolute;right:22px;top:578px;width:400px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;color:#16283f}
+  #bigNums .bn{background-color:#f2e3c2;background-image:linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c),linear-gradient(#e8a33c,#e8a33c);background-size:9px 9px;background-position:0 0,100% 0,0 100%,100% 100%;background-repeat:no-repeat;border:2px solid #16283f;text-align:center;padding:5px 2px 6px}
+  #bigNums .bn .n{font-size:38px;font-weight:800;line-height:.95}
+  #bigNums .bn .l{font-size:10.5px;letter-spacing:.08em;font-weight:800}
+  #bigNums .bn .n em{font-style:normal;color:#c23a24}
+  #capStrip{position:absolute;left:0;bottom:0;width:1280px;background:#16283f;color:#f4e8c8;text-align:center;font-size:16.5px;font-weight:700;letter-spacing:.09em;padding:9px 0}
   /* ---------- end overlay ---------- */
   #endOv{position:absolute;inset:0;z-index:16;text-align:center}
-  #endOv h1{font-size:62px;color:#f2a93b;text-shadow:0 4px 0 #17121c,0 8px 22px rgba(0,0,0,.6);margin-top:46px;letter-spacing:.02em}
-  #endOv .esub{display:inline-block;background:#b3341f;color:#fff;font-size:17px;font-weight:700;letter-spacing:.07em;padding:5px 18px;margin-top:4px}
+  #endOv h1{font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:60px;color:#f5a623;-webkit-text-stroke:3px #16283f;text-shadow:0 5px 0 rgba(22,40,63,.9);margin-top:44px;letter-spacing:.01em}
+  #endOv .esub{display:inline-block;background:#c23a24;color:#fff;font-size:17px;font-weight:800;letter-spacing:.07em;padding:5px 18px;margin-top:6px}
   #endCols{display:flex;gap:14px;margin:16px 22px 0;text-align:left}
   #endCols .panel{flex:1}
   #endCols .panel.mid{flex:1.25}
   .manifest .prow{font-size:14px}
-  #voyChart{width:100%;height:150px;display:block;background:#fdf6dd;border:2px solid #17121c}
+  #voyChart{width:100%;height:150px;display:block;background:#f7ecc9;border:2px solid #16283f}
   .statgrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:8px}
-  .statgrid .st{background:#17121c;color:#f4e8c8;padding:5px 7px}
-  .statgrid .st .sl{font-size:10px;letter-spacing:.09em;color:#ffd76a}
-  .statgrid .st .sv{font-size:19px;font-weight:700}
+  .statgrid .st{background:#16283f;color:#f4e8c8;padding:5px 7px}
+  .statgrid .st .sl{font-size:10px;letter-spacing:.09em;color:#ffd76a;font-weight:700}
+  .statgrid .st .sv{font-size:19px;font-weight:800}
   .legbar{display:flex;align-items:flex-end;gap:10px;height:64px;margin-top:6px}
   .legbar .lb{flex:1;text-align:center}
-  .legbar .lb i{display:block;background:#f2a93b;border:2px solid #17121c}
-  .legbar .lb.r i{background:#b3341f}
+  .legbar .lb i{display:block;background:#f5a623;border:2px solid #16283f}
+  .legbar .lb.r i{background:#c23a24}
   .legbar .lb span{font-size:11.5px;letter-spacing:.05em}
-  .rankrow{display:flex;justify-content:space-between;font-size:14.5px;padding:4.5px 9px;border:2px solid #17121c;margin-bottom:5px;background:#fdf6dd;letter-spacing:.03em}
-  .rankrow.cur{background:#f2a93b;font-weight:700}
+  .rankrow{display:flex;justify-content:space-between;font-size:14.5px;padding:4.5px 9px;border:2px solid #16283f;margin-bottom:5px;background:#f7ecc9;letter-spacing:.03em}
+  .rankrow.cur{background:#f5a623;font-weight:800}
   .rankrow .ra{color:#8a7a52}
-  .rankrow.cur .ra{color:#17121c}
+  .rankrow.cur .ra{color:#16283f}
   #gradeBox{display:flex;gap:12px;align-items:center;margin-top:8px}
-  #grade{font-size:64px;font-weight:700;color:#b3341f;border:4px solid #b3341f;width:86px;height:86px;line-height:80px;text-align:center;transform:rotate(-6deg)}
+  #grade{font-size:64px;font-weight:800;color:#c23a24;border:4px solid #c23a24;width:86px;height:86px;line-height:80px;text-align:center;transform:rotate(-6deg)}
   #finalScore{font-size:47px;font-weight:700;line-height:1}
   #newBest{display:inline-block;margin-top:8px;color:#b3341f;border:3px solid #b3341f;font-weight:700;font-size:16px;letter-spacing:.1em;padding:3px 12px;transform:rotate(-4deg)}
-  #endStrip{position:absolute;left:22px;right:22px;bottom:44px;background:#17121c;color:#f4e8c8;font-size:15.5px;letter-spacing:.07em;padding:8px 0;text-align:center}
-  #againBtn{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);pointer-events:auto;cursor:pointer;background:#f4e8c8;border:3px solid #17121c;font-family:Georgia,serif;font-size:16px;font-weight:700;letter-spacing:.1em;padding:6px 22px}
+  #endStrip{position:absolute;left:22px;right:22px;bottom:44px;background:#16283f;color:#f4e8c8;font-size:15.5px;font-weight:700;letter-spacing:.07em;padding:8px 0;text-align:center}
+  #againBtn{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);pointer-events:auto;cursor:pointer;background:#f2e3c2;border:2px solid #16283f;color:#16283f;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:.1em;padding:6px 22px}
   /* ---------- v7: fx overlay, range badge, prize screen, factions ---------- */
   canvas#fx{position:absolute;left:0;top:0;width:1280px;height:800px;pointer-events:none;z-index:3}
-  #rangeBadge{position:absolute;left:50%;top:196px;transform:translateX(-50%);background:#b3341f;color:#fff;font-size:19px;font-weight:700;letter-spacing:.08em;padding:4px 16px;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.4);z-index:7;opacity:0;transition:opacity .25s;white-space:nowrap}
+  #rangeBadge{position:absolute;left:50%;top:196px;transform:translateX(-50%);background:#c23a24;color:#fff;font-size:19px;font-weight:800;letter-spacing:.08em;padding:4px 16px;border:2px solid #16283f;z-index:7;opacity:0;transition:opacity .25s;white-space:nowrap}
   #rollBarWrap{margin:2px 0 4px}
   #rollWin{position:absolute;top:0;bottom:0;left:6%;width:38%;background:rgba(242,169,59,.45);border-left:2px solid #b3341f;border-right:2px solid #b3341f}
-  #boardGrape{font-size:14.5px;font-weight:700;color:#0e5a6d;letter-spacing:.04em;margin:2px 0}
-  #boardHint{font-size:12.5px;letter-spacing:.1em;color:#8a7a52;margin-top:7px;font-weight:700}
+  #boardHint{font-size:12.5px;letter-spacing:.1em;color:#7a6a42;margin-top:7px;font-weight:800}
   .factrow{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:5px}
   .factrow .fn{width:40%;font-weight:700;letter-spacing:.02em}
   .factrow .bar{flex:1}
   .factrow .fs{width:96px;text-align:right;font-weight:700;font-size:12px;letter-spacing:.05em}
   #prizeOv{position:absolute;inset:0;z-index:16;text-align:center}
-  #prizeOv h1{font-size:64px;color:#f2a93b;text-shadow:0 4px 0 #17121c,0 8px 22px rgba(0,0,0,.6);margin-top:40px;letter-spacing:.02em;line-height:.95}
-  #prizeOv .esub{display:inline-block;background:#b3341f;color:#fff;font-size:17px;font-weight:700;letter-spacing:.07em;padding:5px 18px;margin-top:4px}
+  #prizeOv h1{font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:62px;color:#f5a623;-webkit-text-stroke:3px #16283f;text-shadow:0 5px 0 rgba(22,40,63,.9);margin-top:38px;letter-spacing:.01em;line-height:.95}
+  #prizeOv .esub{display:inline-block;background:#16283f;color:#f7ead0;font-size:17px;font-weight:800;letter-spacing:.07em;padding:5px 18px;margin-top:6px}
   #prizeCols{display:flex;gap:14px;margin:14px 22px 0;text-align:left}
   #prizeCols .panel{flex:1}
   #prizeCols .panel.mid{flex:1.25}
   #prizeBtns{display:flex;gap:14px;justify-content:center;margin-top:14px}
-  .pbtn{pointer-events:auto;cursor:pointer;background:#fdf6dd;border:3px solid #17121c;font-family:Georgia,serif;font-size:17px;font-weight:700;letter-spacing:.05em;padding:10px 22px;box-shadow:0 4px 0 rgba(10,10,20,.35)}
-  .pbtn:hover,.pbtn.sel{background:#f2a93b}
-  .pbtn .k{background:#17121c;color:#f4e8c8;font-size:12px;padding:1px 7px;margin-left:8px}
-  #prizeStrip{position:absolute;left:22px;right:22px;bottom:16px;background:#17121c;color:#f4e8c8;font-size:15.5px;letter-spacing:.07em;padding:8px 0;text-align:center}
+  .pbtn{pointer-events:auto;cursor:pointer;background:#f2e3c2;border:2px solid #16283f;color:#16283f;font-family:'Segoe UI',Arial,sans-serif;font-size:17px;font-weight:800;letter-spacing:.05em;padding:10px 22px}
+  .pbtn:hover,.pbtn.sel{background:#ffe9ad}
+  #prizeBtns .pbtn:first-child{background:#f5a623}
+  .pbtn .k{background:#16283f;color:#f4e8c8;font-size:12px;padding:1px 7px;margin-left:8px}
+  #prizeStrip{position:absolute;left:22px;right:22px;bottom:16px;background:#16283f;color:#f4e8c8;font-size:15.5px;font-weight:700;letter-spacing:.07em;padding:8px 0;text-align:center}
   .warrow{position:absolute;transform:translate(-50%,-50%);text-align:center;color:#0e5a6d;pointer-events:none}
   .warrow .wa{font-size:34px;line-height:1;text-shadow:0 1px 0 #f4e8c8}
   .warrow .wl{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#17121c;background:rgba(244,232,200,.85);padding:0 4px}
-  #galleonTag{position:absolute;width:170px;background:#17121c;color:#ffd76a;border:3px solid #f2a93b;text-align:center;padding:5px 4px 7px;box-shadow:0 4px 0 rgba(10,10,20,.35);font-size:12.5px;letter-spacing:.04em}
+  #galleonTag{position:absolute;width:170px;background:#16283f;color:#ffd76a;border:2px solid #f2a93b;text-align:center;padding:5px 4px 7px;font-size:12.5px;letter-spacing:.04em}
   #galleonTag .gt{color:#fff;font-weight:700;font-size:13.5px;letter-spacing:.06em}
   /* ---------- touch ---------- */
   #touch{position:absolute;inset:auto 0 0 0;z-index:18;display:none;justify-content:space-between;padding:0 10px 44px;pointer-events:none}
-  #touch button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:3px solid #17121c;background:rgba(244,232,200,.85);font-size:22px;font-family:Georgia,serif}
+  #touch button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid #16283f;background:rgba(242,227,194,.88);font-size:22px;font-family:'Segoe UI',Arial,sans-serif}
   @media (pointer:coarse){#touch{display:flex}#help{display:none}}
 </style>
 </head>
@@ -214,6 +225,7 @@
         <h3>THE SHIP</h3>
         <div class="prow"><b>PINISI &middot; GUNS A SIDE</b><span class="dots"></span><span id="shGuns">3</span></div>
         <div class="prow"><span>1 SAILS</span><span class="dots"></span><span id="shSails">10</span></div>
+        <div class="prow"><span>SAILS SET &middot; W/S</span><span class="dots"></span><b id="shSailSet">FULL</b></div>
         <div class="prow"><span>2 GUNS &middot; RELOAD <span id="shReload">5 S</span></span><span class="dots"></span><span id="shGunCrew">8</span></div>
         <div class="prow"><span>3 REPAIR &middot; PUMPS</span><span class="dots"></span><span id="shPumps">6</span></div>
         <div class="prow"><span>HEEL &middot; MULTIPLIER</span><span class="dots"></span><b id="shHeel">x1</b></div>
@@ -253,7 +265,7 @@
     <div id="prompt"></div>
     <div id="labels"></div>
   </div>
-  <div id="help">A/D RUDDER &middot; W/S SAILS &middot; Q/E FIRE PORT &amp; STARBOARD &middot; T CHANGE SHOT &middot; F GRAPPLE &amp; BOARD &middot; X RAISE TREASURE &middot; B BRIBE 6 GOLD &middot; G JETTISON GOLD &middot; 1/2/3 REFIT AT POSTS</div>
+  <div id="help">A/D RUDDER &middot; W/S SAILS UP &amp; DOWN &middot; Q/E FIRE PORT &amp; STARBOARD &middot; T CHANGE SHOT &middot; F GRAPPLE &amp; BOARD &middot; X RAISE TREASURE &middot; B BRIBE 6 GOLD &middot; G JETTISON GOLD &middot; 1/2/3 REFIT AT POSTS &middot; WHEEL ZOOM &middot; DRAG MOUSE TO LOOK</div>
 
   <div id="coverOv" class="hidden">
     <h1>GIVE HER THE GUNS!</h1>
@@ -280,14 +292,14 @@
   </div>
 
   <div id="boardPanel" class="hidden">
+    <h2>BOARDING ACTION</h2>
+    <div id="boardSub">AGAINST HEER CORNELIS SPEELMAN, CAPTAIN 7 OF 12, ABOARD THE SPEELMAN</div>
+    <div class="bbars">
+      <div class="side"><div class="who">OUR BOARDERS &middot; <span id="bbOurTxt">24 OF 24 HANDS</span></div><div class="bar"><i id="bbOur" style="width:100%;background:#0f7d8c"></i></div></div>
+      <div class="side r"><div class="who"><span id="bbHerTxt">48 OF 48 HANDS</span> &middot; HER DEFENDERS</div><div class="bar"><i id="bbHer" style="width:100%;background:#c23a24"></i></div></div>
+    </div>
+    <div id="boardGrape"></div>
     <div class="inner">
-      <h2>BOARDING ACTION</h2>
-      <div id="boardSub">AGAINST HEER CORNELIS SPEELMAN, CAPTAIN 7 OF 12, ABOARD THE SPEELMAN</div>
-      <div id="boardGrape"></div>
-      <div class="bbars">
-        <div class="side"><div class="who">OUR BOARDERS &middot; <span id="bbOurTxt">24 OF 24 HANDS</span></div><div class="bar"><i id="bbOur" style="width:100%;background:#0e7a6d"></i></div></div>
-        <div class="side r"><div class="who"><span id="bbHerTxt">48 OF 48 HANDS</span> &middot; HER DEFENDERS</div><div class="bar"><i id="bbHer" style="width:100%;background:#b3341f"></i></div></div>
-      </div>
       <div id="boardNote">GRAPPLES AWAY &middot; ROUND 1 OF 3</div>
       <div id="boardLog"></div>
       <div class="brow">
@@ -383,7 +395,7 @@
     <div class="panel" id="titleCard">
       <p><b>The mission:</b> carry <b>40 bars of gold</b> — cargo and ballast in one — across a 3D sea of <b>28 ports and 144 isles</b> in nine living waters to <b>Banda Neira</b> before the storm closes in. Fight or board the twelve captains and six sea lords who hunt you, answer 78 commissions in order, raise six treasures by their bearings, and climb seven ranks of notoriety.</p>
       <div class="cols">
-        <div><b>SAIL</b><br>W/S sails &middot; A/D rudder<br>Q/E broadsides &middot; T shot<br>F board &middot; X treasure<br>B bribe 6 gold &middot; G jettison</div>
+        <div><b>SAIL</b><br>W/S sails up &amp; down &middot; A/D rudder<br>Wheel zoom &middot; drag mouse to look<br>Q/E broadsides &middot; T shot<br>F board &middot; X treasure<br>B bribe 6 gold &middot; G jettison</div>
         <div><b>THE SEA</b><br>28 ports &middot; 144 isles &middot; 9 waters<br>12 captains &middot; 6 sea lords<br>12 ship classes &middot; 6 shot types<br>78 commissions &middot; 4 officers</div>
         <div><b>BEWARE</b><br>Every water has a temper:<br>fog, tides, squalls, ash and<br>swell all sail against you.</div>
       </div>
@@ -410,25 +422,25 @@ let vrng=mulberry(1234567);
 const $=id=>document.getElementById(id);
 
 /* ================= world data (GOLDWAKE v5 content, carried whole) ================= */
-const WORLD={w:4620,h:2730};
-const START={x:364,y:2184}, PORT={x:4200,y:420,r:133};
+const WORLD={w:9600,h:2600};
+const START={x:756,y:2080}, PORT={x:8727,y:400,r:133};
 const POSTS=[
-  {x:1750,y:1610,name:"AMBALAU",visited:false},
-  {x:3010,y:980,name:"WAIGEO",visited:false}
+  {x:3636,y:1533,name:"AMBALAU",visited:false},
+  {x:6255,y:933,name:"WAIGEO",visited:false}
 ];
 const ISLANDS=[
-  {x:868,y:1470,r:168,name:"Pisang",cat:"ISLAND",seed:11},
-  {x:1470,y:868,r:133,name:"Batu Hitam",cat:"ROCK",seed:22},
-  {x:1988,y:1862,r:182,name:"Pulau Ai",cat:"ISLAND",seed:33},
-  {x:2408,y:1512,r:140,name:"Hatta",cat:"ISLAND",seed:44},
-  {x:2772,y:2100,r:154,name:"Pasir Timbul",cat:"SANDBAR",seed:55},
-  {x:3332,y:1610,r:126,name:"Karang Ular",cat:"CORAL REEF",seed:66},
-  {x:3668,y:1064,r:147,name:"Batu Pecah",cat:"ROCK",seed:77},
-  {x:2072,y:588,r:119,name:"Pulau Kecil",cat:"ISLET",seed:88},
-  {x:1232,y:2268,r:161,name:"Karang Dalam",cat:"CORAL REEF",seed:99},
-  {x:3150,y:406,r:112,name:"Batu Gajah",cat:"ROCK",seed:111},
-  {x:3990,y:2030,r:168,name:"Pulau Run",cat:"ISLAND",seed:122},
-  {x:588,y:672,r:126,name:"Gosong",cat:"SANDBAR",seed:133}
+  {x:1804,y:1400,r:87,name:"Pisang",cat:"ISLAND",seed:11},
+  {x:3055,y:827,r:69,name:"Batu Hitam",cat:"ROCK",seed:22},
+  {x:4131,y:1773,r:95,name:"Pulau Ai",cat:"ISLAND",seed:33},
+  {x:5004,y:1440,r:73,name:"Hatta",cat:"ISLAND",seed:44},
+  {x:5760,y:2000,r:80,name:"Pasir Timbul",cat:"SANDBAR",seed:55},
+  {x:6924,y:1533,r:66,name:"Karang Ular",cat:"CORAL REEF",seed:66},
+  {x:7622,y:1013,r:76,name:"Batu Pecah",cat:"ROCK",seed:77},
+  {x:4305,y:560,r:62,name:"Pulau Kecil",cat:"ISLET",seed:88},
+  {x:2560,y:2160,r:84,name:"Karang Dalam",cat:"CORAL REEF",seed:99},
+  {x:6545,y:387,r:58,name:"Batu Gajah",cat:"ROCK",seed:111},
+  {x:8291,y:1933,r:87,name:"Pulau Run",cat:"ISLAND",seed:122},
+  {x:1222,y:640,r:66,name:"Gosong",cat:"SANDBAR",seed:133}
 ];
 const GOALS=["Arrive at Banda Neira","Deliver at least 30 gold bars intact","Sink 2 ships","Call at 2 trading posts","No grounding on the reefs","Arrive before the storm"];
 const CARDS=[
@@ -443,16 +455,16 @@ const CARDS=[
   {t:"THE LONG GLASS",icon:"\u2316",d:"Enemy sails sighted far off on the horizon.",cost:6,fn:()=>{G.sightMul=1.6;}}
 ];
 const PORTS=[
-  {name:"AMBON",x:602,y:602,region:0},{name:"BURU ROADS",x:1260,y:2184,region:3},{name:"AMBALAU",x:1750,y:1610,region:1},
-  {name:"PULAU AI",x:2030,y:1764,region:1},{name:"HATTA",x:2450,y:1414,region:0},{name:"SERAM",x:2814,y:2002,region:2},
-  {name:"WAIGEO",x:3010,y:980,region:0},{name:"ROZENGAIN",x:3374,y:1512,region:0},{name:"PULAU RUN",x:3962,y:1932,region:2},
-  {name:"ALOR",x:350,y:1610,region:2},{name:"FLORES BAY",x:420,y:1050,region:7},{name:"TIMOR ROADS",x:980,y:350,region:8},
-  {name:"WETAR",x:868,y:2450,region:3},{name:"MOA",x:1610,y:2450,region:3},{name:"SAWU",x:1610,y:420,region:8},
-  {name:"MENADO",x:1540,y:1260,region:4},{name:"GORONTALO",x:2170,y:1050,region:4},{name:"ROTE",x:2310,y:350,region:6},
-  {name:"TANIMBAR",x:2450,y:2450,region:6},{name:"BACAN",x:2730,y:630,region:5},{name:"SUMBA ROADS",x:2870,y:210,region:8},
-  {name:"OBI ROADS",x:3220,y:2030,region:2},{name:"MOROTAI",x:3710,y:350,region:0},{name:"ARU ROADS",x:3710,y:2380,region:7},
-  {name:"HALMAHERA",x:4130,y:980,region:0},{name:"KAI BESAR",x:4270,y:2450,region:8},{name:"TERNATE",x:4340,y:1610,region:1},
-  {name:"BANDA NEIRA",x:4200,y:420,region:4}
+  {name:"AMBON",x:1251,y:573,region:0},{name:"BURU ROADS",x:2618,y:2080,region:3},{name:"AMBALAU",x:3636,y:1533,region:1},
+  {name:"PULAU AI",x:4218,y:1680,region:1},{name:"HATTA",x:5091,y:1347,region:0},{name:"SERAM",x:5847,y:1907,region:2},
+  {name:"WAIGEO",x:6255,y:933,region:0},{name:"ROZENGAIN",x:7011,y:1440,region:0},{name:"PULAU RUN",x:8233,y:1840,region:2},
+  {name:"ALOR",x:727,y:1533,region:2},{name:"FLORES BAY",x:873,y:1000,region:7},{name:"TIMOR ROADS",x:2036,y:333,region:8},
+  {name:"WETAR",x:1804,y:2333,region:3},{name:"MOA",x:3345,y:2333,region:3},{name:"SAWU",x:3345,y:400,region:8},
+  {name:"MENADO",x:3200,y:1200,region:4},{name:"GORONTALO",x:4509,y:1000,region:4},{name:"ROTE",x:4800,y:333,region:6},
+  {name:"TANIMBAR",x:5091,y:2333,region:6},{name:"BACAN",x:5673,y:600,region:5},{name:"SUMBA ROADS",x:5964,y:200,region:8},
+  {name:"OBI ROADS",x:6691,y:1933,region:2},{name:"MOROTAI",x:7709,y:333,region:0},{name:"ARU ROADS",x:7709,y:2267,region:7},
+  {name:"HALMAHERA",x:8582,y:933,region:0},{name:"KAI BESAR",x:8873,y:2333,region:8},{name:"TERNATE",x:9018,y:1533,region:1},
+  {name:"BANDA NEIRA",x:8727,y:400,region:4}
 ];
 const CAPTAINS=[
   {name:"Black Tom Renswoude",kind:"voc",ship:"Zeelandia",bounty:900,cls:8},
@@ -470,18 +482,18 @@ const CAPTAINS=[
 ];
 /* ---- v7 expansion data: ship classes, sea lords, officers, factions, shot types, treasures ---- */
 const SHIPCLASSES=[
-  {name:"PINISI",hull:100,spd:150,pow:6,crew:24,scale:1.00},
-  {name:"PERAHU MAYANG",hull:44,spd:138,pow:4,crew:26,scale:0.82},
+  {name:"PINISI",hull:100,spd:300,pow:6,crew:24,scale:1.00},
+  {name:"PERAHU MAYANG",hull:44,spd:276,pow:4,crew:26,scale:0.82},
   {name:"KORA-KORA",hull:52,spd:142,pow:5,crew:34,scale:0.88},
-  {name:"GOLEKAN",hull:58,spd:128,pow:5,crew:30,scale:0.90},
-  {name:"PADUWAKANG",hull:66,spd:122,pow:6,crew:36,scale:0.95},
-  {name:"XEBEC",hull:72,spd:136,pow:6,crew:40,scale:0.97},
-  {name:"COMPANY FLUYT",hull:88,spd:104,pow:7,crew:44,scale:1.05},
-  {name:"BRIG",hull:96,spd:118,pow:8,crew:48,scale:1.08},
-  {name:"VOC GALLEY",hull:110,spd:100,pow:9,crew:56,scale:1.12},
-  {name:"JONG",hull:130,spd:92,pow:9,crew:64,scale:1.20},
-  {name:"ROYAL GALLEON",hull:170,spd:84,pow:11,crew:80,scale:1.32},
-  {name:"WAR JONG OF THE SEA LORDS",hull:210,spd:96,pow:12,crew:96,scale:1.42}
+  {name:"GOLEKAN",hull:58,spd:256,pow:5,crew:30,scale:0.90},
+  {name:"PADUWAKANG",hull:66,spd:244,pow:6,crew:36,scale:0.95},
+  {name:"XEBEC",hull:72,spd:272,pow:6,crew:40,scale:0.97},
+  {name:"COMPANY FLUYT",hull:88,spd:208,pow:7,crew:44,scale:1.05},
+  {name:"BRIG",hull:96,spd:236,pow:8,crew:48,scale:1.08},
+  {name:"VOC GALLEY",hull:110,spd:200,pow:9,crew:56,scale:1.12},
+  {name:"JONG",hull:130,spd:184,pow:9,crew:64,scale:1.20},
+  {name:"ROYAL GALLEON",hull:170,spd:168,pow:11,crew:80,scale:1.32},
+  {name:"WAR JONG OF THE SEA LORDS",hull:210,spd:192,pow:12,crew:96,scale:1.42}
 ];
 const SEALORDS=[
   {name:"The Ashen Raja of the Ash Roads",kind:"pirate",ship:"Cinder Throne",bounty:2600,cls:11},
@@ -510,32 +522,42 @@ const SHOTTYPES=[
   {id:"long",name:"LONG GUNS",dmg:1.15,rl:1.40,range:385,balls:2,sails:0,crew:0,burn:0,longMul:1.60}
 ];
 const TREASURES=[
-  {name:"THE TIDORE STRONGBOX",x:2772,y:2184,worth:900},
-  {name:"THE DROWNED PAYCHEST",x:588,y:784,worth:750},
-  {name:"THE PEARL CASKET OF WAIGEO",x:3164,y:896,worth:1100},
-  {name:"THE JESUIT SILVER",x:1470,y:980,worth:800},
-  {name:"THE RAJA'S WAR CHEST",x:4060,y:2128,worth:1300},
-  {name:"THE LOST NUTMEG LEDGER",x:2100,y:490,worth:650}
+  {name:"THE TIDORE STRONGBOX",x:5760,y:2080,worth:900},
+  {name:"THE DROWNED PAYCHEST",x:1222,y:747,worth:750},
+  {name:"THE PEARL CASKET OF WAIGEO",x:6575,y:853,worth:1100},
+  {name:"THE JESUIT SILVER",x:3055,y:933,worth:800},
+  {name:"THE RAJA'S WAR CHEST",x:8436,y:2027,worth:1300},
+  {name:"THE LOST NUTMEG LEDGER",x:4364,y:467,worth:650}
 ];
 /* ---- procedural isles: 132 more, deterministic scatter (total isles 144) ----
-   v7.2 wide-sea rule (Cio's order: 144 isles again, but never crowded): the world
-   box grew x1.4 in both axes (4620 x 2730) so the v7.1 spacing law still holds at
-   the full count - every pair of isles keeps at least 72 units of open water
-   between their shores, scattered isles stay small (r 22-48), and the water around
-   the start, the destination and every treasure stays clear, so a ship can sail
-   anywhere. */
+   v7.3 reference-scale sea (Cio's order, from the rival entry's published world
+   data): the ocean is now 9,600 x 2,600 units and the isles follow the reference
+   spacing law - radii 35-96 (avg ~66), no two centres closer than 135, no isle
+   born within 240 of a port. One flaw of the reference numbers is NOT imported:
+   two big isles at 135 centres would touch shores, so a shore-gap floor rides on
+   top - no two shores closer than 45 units, channels everywhere sailable for our
+   31-unit beam. A candidate that only fits smaller is shrunk to fit (never below
+   r 35, never breaking the 135 centre law), so the full 144 always land. */
 {
   const irng=mulberry(987123);
   const used=new Set(ISLANDS.map(s2=>s2.name));
   const PRE=["Aru","Bara","Cina","Damar","Eka","Fani","Gita","Halm","Ira","Jala","Kaba","Lima","Moa","Nila","Obi","Pala","Raja","Sela","Tala","Uma","Weda","Yam","Zeta","Nusa","Piru","Sawa","Tifu","Wama","Lela","Kisu"];
   const CATS=["ISLAND","ROCK","ISLET","SANDBAR","CORAL REEF"];
   let guard=0;
-  while(ISLANDS.length<144&&guard++<40000){
-    const x=120+irng()*(WORLD.w-240),y=120+irng()*(WORLD.h-240),r=22+irng()*26;
-    if(dist(x,y,START.x,START.y)<364||dist(x,y,PORT.x,PORT.y)<364)continue;
-    if(PORTS.some(pp=>dist(x,y,pp.x,pp.y)<259))continue;
-    if(TREASURES.some(tt=>dist(x,y,tt.x,tt.y)<238))continue;
-    if(ISLANDS.some(ss=>dist(x,y,ss.x,ss.y)<ss.r+r+72))continue;
+  while(ISLANDS.length<144&&guard++<900000){
+    const x=150+irng()*(WORLD.w-300),y=150+irng()*(WORLD.h-300);
+    const rDraw=35+irng()*61;
+    if(dist(x,y,START.x,START.y)<rDraw+330||dist(x,y,PORT.x,PORT.y)<rDraw+330)continue;
+    if(PORTS.some(pp=>dist(x,y,pp.x,pp.y)<240))continue;
+    if(TREASURES.some(tt=>dist(x,y,tt.x,tt.y)<rDraw+150))continue;
+    let r=rDraw,ok=true;
+    for(const ss of ISLANDS){
+      const d=dist(x,y,ss.x,ss.y);
+      if(d<135){ok=false;break;}
+      const maxR=d-45-ss.r;
+      if(maxR<r)r=maxR;
+    }
+    if(!ok||r<35)continue;
     const cat=CATS[ISLANDS.length%5];
     let nm="",tr=0;
     do{nm=PRE[Math.floor(irng()*PRE.length)]+" "+PRE[Math.floor(irng()*PRE.length)];tr++;}while(used.has(nm)&&tr<9);
@@ -641,7 +663,7 @@ function newGame(){
      treasures:TREASURES.map(t=>({name:t.name,x:t.x,y:t.y,worth:t.worth,got:false})),treasuresFound:0,
      commStartDay:1,regionTag:"",regionIdx:5,fogBoost:0,gust:1,enemyRlMul:1,
      pendingPrize:null,prizeOpen:false,consort:null,galleon:null,galleonT:20,wakeT:0,treasureNear:null};
-  P={x:START.x,y:START.y,h:-0.9,spd:0,sail:0.8,heel:0,hull:100,flood:0,gold:40,guns:3,sailsHp:100,
+  P={x:START.x,y:START.y,h:-0.9,spd:0,sail:1,sailSet:2,sailTgt:1,heel:0,hull:100,flood:0,gold:40,guns:3,sailsHp:100,
      crew:{sails:10,guns:8,pumps:6},rl:{port:0,stbd:0},flashP:0,flashS:0,stuck:0,warm:0};
   wind={dir:0.35,spd:12,next:16};
   enemies=[];balls=[];shotFx=[];parts=[];
@@ -659,7 +681,7 @@ function goalsState(){return [G.win,P.gold>=30,G.sunk>=2,G.postsCalled>=2,G.grou
 function dayBells(){return {day:1+Math.floor(G.t/60),bells:1+Math.floor((G.t%60)/7.5)};}
 function curRegion(){
   let bi=5,bd=1e12;PORTS.forEach(p=>{const d=dist(P.x,P.y,p.x,p.y);if(d<bd){bd=d;bi=p.region;}});
-  if(dist(P.x,P.y,START.x,START.y)<364)return REGIONS[5];
+  if(dist(P.x,P.y,START.x,START.y)<500)return REGIONS[5];
   return REGIONS[bi];
 }
 </script>
@@ -805,9 +827,9 @@ const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 /* ---- the sea ---- */
 function buildSea(){
   const b=MB(),r=mulberry(42),I=mIdent();
-  const x0=-350,z0=-350,x1=4970,z1=3080,sx=62,sz=62;
+  const x0=-350,z0=-350,x1=9950,z1=2950,sx=62,sz=62;
   const nx=Math.floor((x1-x0)/sx),nz=Math.floor((z1-z0)/sz);
-  const base=C("#0e617a"),deep=C("#0a4a63"),lite=C("#177e96");
+  const base=C("#177d8f"),deep=C("#0d5a6e"),lite=C("#2399ab");
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
     const xa=x0+i*sx,xb=xa+sx,za=z0+j*sz,zb=za+sz;
     const col=mixc(deep,base,r());const c2=mixc(col,lite,r()*0.5);
@@ -964,10 +986,55 @@ function buildPortMesh(p,isPost,isFinal){
   return b.build();
 }
 /* ---- ships ---- */
-function buildShipMesh(hullCol,sailCol,accentCol){
+function buildShipMesh(hullCol,sailCol,accentCol,furl){
   const b=MB(),I=mIdent();
   const hull=C(hullCol),sail=C(sailCol),acc=C(accentCol),wood=C("#5d4028"),dark=C("#2e2118"),gold=C("#f2a93b"),cream=C("#f7ead0");
   const sailHi=mixc(sail,C("#fff8e6"),0.38); // v7.2: sunlit sail heads, softer shading up the cloth
+  /* v7.3 rig (Cio's order, the reference look): white canvas with bold red bands.
+     furl: 0 = full sail, 1 = reduced, 2 = furled to the yards. A sail furls UP to
+     its yard - the visible cloth shrinks from the foot and a fat roll of canvas
+     gathers on the yard, so the state reads at dossier distance. */
+  const furlFrac=[1,0.52,0.08][furl||0];
+  const canvas=mixc(sail,[1,1,1],0.45), bandRed=C("#b3341f"), rollCol=mixc(canvas,[0,0,0],0.15);
+  function bandSail(cx,topY,w,hgt,bend){
+    const visH=hgt*furlFrac;
+    if(furlFrac<0.99){
+      const rm=mMul(mTrans(cx,topY+0.4,0),mRotX(Math.PI/2));
+      b.cyl(rm,0,0,0,furl===2?1.6:1.1,furl===2?1.6:1.1,w*0.96,6,rollCol);
+    }
+    if(visH<0.5)return;
+    const NS=12,sh=visH/NS;
+    for(let i=0;i<NS;i++){
+      const dMid=(i+0.5)/NS*furlFrac; // depth below the yard, as a fraction of full height
+      const col=(dMid>=0.30&&dMid<0.46)||(dMid>=0.70&&dMid<0.86)?bandRed:canvas;
+      const sm=mMul(mTrans(cx,topY-(i+0.5)*sh,0),mRotY(Math.PI/2));
+      b.plane(sm,w,sh+0.18,bend*(0.65+0.35*Math.sin(Math.PI*(i+0.5)/NS)),col,5);
+    }
+  }
+  function jibSail(){
+    if(furlFrac<0.2)return; // hauled down with the rest
+    const A=[44,19,0],B=[-15,44,0],Cc=[-15,10,0],k=(1-furlFrac)*0.55;
+    const A2=[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k,0],C2=[Cc[0]+(B[0]-Cc[0])*k,Cc[1]+(B[1]-Cc[1])*k,0];
+    const edges=[[A2,B],[B,C2],[C2,A2]];
+    function xsAt(y){
+      const xs=[];
+      for(const e of edges){
+        const p=e[0],q=e[1];
+        if((y>=Math.min(p[1],q[1]))&&(y<=Math.max(p[1],q[1]))&&p[1]!==q[1])xs.push(p[0]+(y-p[1])/(q[1]-p[1])*(q[0]-p[0]));
+        else if(p[1]===y&&q[1]===y)xs.push(p[0],q[0]);
+      }
+      return xs.length?[Math.min(...xs),Math.max(...xs)]:null;
+    }
+    const yBot=Math.min(A2[1],C2[1]),yTop=B[1],NB=6;
+    for(let i=0;i<NB;i++){
+      const yA=yBot+(yTop-yBot)*i/NB,yB=yBot+(yTop-yBot)*(i+1)/NB;
+      const xa=xsAt(yA),xb=xsAt(yB);if(!xa||!xb)continue;
+      const dMid=1-((yA+yB)/2-yBot)/(yTop-yBot); // 0 at foot, 1 at head
+      const col=(dMid>=0.42&&dMid<0.62)?bandRed:canvas;
+      b.quad(I,[xa[0],yA,0],[xa[1],yA,0],[xb[1],yB,0],[xb[0],yB,0],col);
+      b.quad(I,[xa[1],yA,0],[xa[0],yA,0],[xb[0],yB,0],[xb[1],yB,0],col);
+    }
+  }
   // hull from cross-sections: [x, halfWidth, topY, botY]
   const S=[[-34,10.5,11,3.5],[-20,14.5,9.5,0.5],[8,15.5,9.5,0],[26,10,10,2.5],[35,1.2,11.5,6.5]];
   for(let s=0;s<S.length-1;s++){
@@ -1003,28 +1070,19 @@ function buildShipMesh(hullCol,sailCol,accentCol){
   // bowsprit
   const bm=mMul(mTrans(38,13.5,0),mRotZ(-0.32));
   b.cyl(bm,0,0,0,0.55,0.8,17,5,wood);
-  // masts, yards, sails
+  // masts, yards, sails - v7.3 square rig: a course and a topsail on each of the
+  // two masts, white canvas banded with red, plus the fore sail (jib) forward.
   function mast(x,h,sw){
     b.cyl(I,x,h/2+9,0,0.7,1.1,h,6,wood);
-    const y1=9+h*0.52,y2=9+h*0.94;
-    b.cyl(mMul(mTrans(x,y1,0),mRotX(Math.PI/2)),0,0,0,0.45,0.45,sw*1.7,5,wood);
-    b.cyl(mMul(mTrans(x,y2,0),mRotX(Math.PI/2)),0,0,0,0.4,0.4,sw*1.34,5,wood);
-    const s1=mMul(mTrans(x+0.6,(y1+y2)/2,0),mRotY(Math.PI/2));
-    b.plane(s1,sw*1.6,y2-y1-2,2.6,sail,5,sailHi);
-    // v7.1 sail seams: dark stitching bands that follow the belly of the sail
-    for(const so of [-0.25,0,0.25])b.plane(mMul(s1,mTrans(0,so*(y2-y1-2),0.16)),sw*1.6,0.55,2.6,dark,5);
-    const s2=mMul(mTrans(x+0.6,9+h+3.4,0),mRotY(Math.PI/2));
-    b.plane(s2,sw*1.26,9+h*0.30-(9+h*0.94)-1,2.0,sail,5,sailHi);
-    for(const so of [-8,0,8])b.plane(mMul(s2,mTrans(0,so,0.16)),sw*1.26,0.55,2.0,dark,5);
-    // lateen yard, pinisi style: long diagonal spar + triangular sail aft of the mast
-    const lm=mMul(mMul(mTrans(x,9+h*0.55,0),mRotZ(0.62)),mRotY(0));
-    b.cyl(lm,0,0,0,0.4,0.4,sw*2.2,5,wood);
-    const t1=[x+1,9+h*0.97,0],t2=[x+1,10.5,0],t3=[x-sw*1.55,9+h*0.30,0];
-    b.tri(I,t1,t2,t3,sail);b.tri(I,t2,t1,t3,sail);
+    const yTop=9+h*0.97, yMid=9+h*0.56;
+    b.cyl(mMul(mTrans(x,yTop,0),mRotX(Math.PI/2)),0,0,0,0.4,0.4,sw*1.34,5,wood);
+    b.cyl(mMul(mTrans(x,yMid,0),mRotX(Math.PI/2)),0,0,0,0.45,0.45,sw*1.7,5,wood);
+    bandSail(x+0.6,yTop-0.4,sw*1.26,yTop-yMid-3.4,2.0);   // topsail
+    bandSail(x+0.6,yMid-0.4,sw*1.6,yMid-11.5,2.6);        // course
   }
   mast(9,47,17); mast(-15,37,13.5);
-  // jib: bowsprit tip to fore mast top
-  b.tri(I,[44,19,0],[-15,44,0],[-15,10,0],sail);b.tri(I,[-15,44,0],[44,19,0],[-15,10,0],sail);
+  // fore sail: bowsprit tip to the fore masthead, banded like the squares
+  jibSail();
   // flag at main top
   const fm=mMul(mTrans(12.5,9+47+2.5,0),mRotY(0.3));
   b.plane(fm,8,4.6,1.3,acc,3);
@@ -1073,7 +1131,10 @@ const puffMesh=(()=>{const b=MB();b.sph(mIdent(),0,0,0,1,C("#e9e2d2"),7,5);retur
 const seaMesh=buildSea(), skyMesh=buildSky();
 const islandMeshes=ISLANDS.map(buildIslandMesh);
 const portMeshes=PORTS.map((p,i)=>buildPortMesh(p,POSTS.some(q=>q.name===p.name),i===PORTS.length-1));
-const shipPlayer=buildShipMesh("#6d4525","#f7ead0","#0e7a6d");
+/* v7.3: the player's rig in its three sail states - the drawn mesh follows P.sail */
+const shipPlayerFull=buildShipMesh("#6d4525","#f7ead0","#0e7a6d",0);
+const shipPlayerHalf=buildShipMesh("#6d4525","#f7ead0","#0e7a6d",1);
+const shipPlayerFurled=buildShipMesh("#6d4525","#f7ead0","#0e7a6d",2);
 const shipVOC=buildShipMesh("#2b3a67","#f2e7c8","#b3341f");
 const shipPirate=buildShipMesh("#7a2d1d","#e8d9b0","#17121c");
 </script>
@@ -1178,6 +1239,17 @@ function cycleShot(){
   G.shotIdx=(G.shotIdx+1)%SHOTTYPES.length;
   toast("SHOT: "+SHOTTYPES[G.shotIdx].name);sfx(520,.12,"sine",.12);
 }
+/* v7.3 stepped sail trim (Cio's order: sails that raise and lower like the
+   reference): FULL x1.00 -> HALF x0.55 -> FURLED x0.05, drift only. W steps up,
+   S steps down; the cloth and the ship's speed ease to the stepped factor. */
+const SAILSTEPS=[["FURLED",0.05],["HALF",0.55],["FULL",1]];
+function stepSail(d){
+  if(!started||G.over||G.boarding||G.cardsOpen||G.prizeOpen)return;
+  P.sailSet=clamp((P.sailSet===undefined?2:P.sailSet)+d,0,2);
+  P.sailTgt=SAILSTEPS[P.sailSet][1];
+  toast("SAILS "+SAILSTEPS[P.sailSet][0]);
+  sfx(340,.15,"sine",.1);
+}
 const SHIPKINDS={voc:{name:"VOC Galley",hull:95,spd:96,pow:7,col:"#2b3a67",crew:48},pirate:{name:"Pirate Perahu",hull:48,spd:132,pow:4,col:"#7a2d1d",crew:32}};
 function makeEnemy(cap,isLord,rankTxt){
   const cls=SHIPCLASSES[cap.cls];
@@ -1202,10 +1274,10 @@ function spawnEnemy(){
   G.spawned++;
   if(!G.enemySeen){G.enemySeen=true;toast("ENEMY SAILS ON THE HORIZON!");radio("Sails on the horizon, Captain. Pirates from the south, a VOC galley ahead. Carry the gold to Banda Neira.");}
 }
-const GALLEON_ROUTE=[[588,462],[4032,602]];
+const GALLEON_ROUTE=[[1222,440],[8378,573]];
 function spawnGalleon(){
   const cls=SHIPCLASSES[10];
-  G.galleon={x:GALLEON_ROUTE[0][0],y:GALLEON_ROUTE[0][1],h:0.5,hull:cls.hull,max:cls.hull,spd:26,pow:cls.pow,
+  G.galleon={x:GALLEON_ROUTE[0][0],y:GALLEON_ROUTE[0][1],h:0.5,hull:cls.hull,max:cls.hull,spd:52,pow:cls.pow,
     crew:cls.crew,crewMax:cls.crew,clsName:cls.name,scale:1.35,captain:"The Galleon's Paymaster",
     ship:"GOLDEN GALLEON OF TIDORE",bounty:2500,kind:"voc",sails:100,burn:0,grapeHits:0,dead:false,sinkT:0,
     rl:3,fireT:9,flee:0,galleonFlag:true,rankTxt:"THE PRIZE OF PRIZES",legTgt:GALLEON_ROUTE[1]};
@@ -1373,7 +1445,7 @@ function prizePick(k){
   checkCommissions();checkFeats();
 }
 function digTreasure(){
-  if(G.over||G.boarding||G.prizeOpen||!G.treasureNear||G.treasureNear.d>=130)return;
+  if(G.over||G.boarding||G.prizeOpen||!G.treasureNear||G.treasureNear.d>=200)return;
   const t=G.treasureNear.t;t.got=true;G.treasuresFound++;
   G.score+=t.worth;P.gold+=2;
   toast("TREASURE RAISED \u00B7 "+t.name+" +"+fmt(t.worth));
@@ -1448,39 +1520,40 @@ function update(dt){
     e.x=lerp(e.x,tx,dt*2.2);e.y=lerp(e.y,tz,dt*2.2);e.h=lerp(e.h,P.h,dt*2.2);
     if(B.done){B.closeT-=dt;if(B.closeT<=0){$("boardPanel").classList.add("hidden");G.boarding=null;if(G.pendingPrize)openPrize(G.pendingPrize);}}
   }else if(!G.cardsOpen&&!G.prizeOpen){
-    if(keys["KeyW"]||keys["ArrowUp"])P.sail=clamp(P.sail+dt*0.65,0,1);
-    if(keys["KeyS"]||keys["ArrowDown"])P.sail=clamp(P.sail-dt*0.65,0,1);
+    /* v7.3 stepped sails: W/S step FULL -> HALF -> FURLED (see stepSail); the
+       cloth eases toward the stepped factor, so speed and the drawn rig follow */
+    P.sail+=clamp(P.sailTgt-P.sail,-dt*0.9,dt*0.9);
     let turn=0;
     if(keys["KeyA"]||keys["ArrowLeft"])turn-=1;
     if(keys["KeyD"]||keys["ArrowRight"])turn+=1;
     if(touchTurn)turn=touchTurn;
     const prevRel=norm(P.h-wind.dir);
-    P.h+=turn*dt*(0.22+Math.abs(P.spd)/260)*(P.spd<0?0.4:1);
+    P.h+=turn*dt*(0.22+Math.abs(P.spd)/500)*(P.spd<0?0.4:1);
     const newRel=norm(P.h-wind.dir);
-    if(Math.sign(prevRel)!==Math.sign(newRel)&&P.sail>=0.75&&Math.abs(P.spd)>60&&G.t-G.lastTack>6){G.cleanTurns++;G.lastTack=G.t;}
+    if(Math.sign(prevRel)!==Math.sign(newRel)&&P.sail>=0.75&&Math.abs(P.spd)>110&&G.t-G.lastTack>6){G.cleanTurns++;G.lastTack=G.t;}
     const heelT=clamp(Math.sin(norm(P.h-wind.dir))*P.sail*0.55+turn*0.18,-0.8,0.8)*(0.75+0.35*loadFactor());
     P.heel=lerp(P.heel,heelT,dt*2.4);
     G.maxMult=Math.max(G.maxMult,multNow());
-    let tgt=231*P.sail*windFactor()*(1+G.speedBonus)*(G.jettisonT>0?1.22:1)*clamp(1.18-(loadFactor()-1)*0.35,0.78,1.18)*(G.gust||1)*(G.regionTag==="TRADE WIND AND SWELL"?1.12:1);
+    let tgt=462*P.sail*windFactor()*(1+G.speedBonus)*(G.jettisonT>0?1.22:1)*clamp(1.18-(loadFactor()-1)*0.35,0.78,1.18)*(G.gust||1)*(G.regionTag==="TRADE WIND AND SWELL"?1.12:1);
     if(P.flood>60)tgt*=0.55;
     if(P.stuck>0){tgt=0;P.stuck-=dt;}
     P.spd=lerp(P.spd,tgt,dt*0.55);
     P.x+=Math.cos(P.h)*P.spd*dt;P.y+=Math.sin(P.h)*P.spd*dt;
-    G.dist+=Math.abs(P.spd)*dt/1400;
+    G.dist+=Math.abs(P.spd)*dt/2800;
     G.inked.add(clamp(Math.floor(P.x/(WORLD.w/8)),0,7)+8*clamp(Math.floor(P.y/(WORLD.h/8)),0,7));
-    if(Math.abs(P.spd)>60){G.wakeT-=dt;if(G.wakeT<=0){G.wakeT=0.12;puff(P.x-Math.cos(P.h)*36,1.2,P.y-Math.sin(P.h)*36,"#eafcff",2,7,8,0.3,1.1);
-      if(Math.abs(P.spd)>85){puff(P.x+Math.cos(P.h)*38,1.5,P.y+Math.sin(P.h)*38,"#ffffff",2,5,6,0.25,0.9);puff(P.x+Math.cos(P.h)*30,1.1,P.y+Math.sin(P.h)*30,"#eafcff",2,4,5,0.22,0.8);
+    if(Math.abs(P.spd)>110){G.wakeT-=dt;if(G.wakeT<=0){G.wakeT=0.12;puff(P.x-Math.cos(P.h)*36,1.2,P.y-Math.sin(P.h)*36,"#eafcff",2,7,8,0.3,1.1);
+      if(Math.abs(P.spd)>165){puff(P.x+Math.cos(P.h)*38,1.5,P.y+Math.sin(P.h)*38,"#ffffff",2,5,6,0.25,0.9);puff(P.x+Math.cos(P.h)*30,1.1,P.y+Math.sin(P.h)*30,"#eafcff",2,4,5,0.22,0.8);
         /* v7.2: foam curling along both waterlines at speed */
         const sdA=P.h+Math.PI/2;
         puff(P.x+Math.cos(sdA)*16,1.1,P.y+Math.sin(sdA)*16,"#eafcff",2,4,7,0.22,0.9);puff(P.x-Math.cos(sdA)*16,1.1,P.y-Math.sin(sdA)*16,"#eafcff",2,4,7,0.22,0.9);}}}
     P.x=clamp(P.x,60,WORLD.w-60);P.y=clamp(P.y,60,WORLD.h-60);
     /* grounding */
     for(const s of ISLANDS){
-      if(s.cat!=="ISLAND"&&s.cat!=="ROCK"&&s.cat!=="ISLET"&&!(s.cat==="SANDBAR"&&Math.abs(P.spd)>52))continue;
+      if(s.cat!=="ISLAND"&&s.cat!=="ROCK"&&s.cat!=="ISLET"&&!(s.cat==="SANDBAR"&&Math.abs(P.spd)>100))continue;
       if(PORTS.some(p=>dist(P.x,P.y,p.x,p.y)<170))break;
       const d=dist(P.x,P.y,s.x,s.y);
       if(d<s.r*0.82){
-        if(Math.abs(P.spd)>34&&P.stuck<=0){P.hull=clamp(P.hull-(s.cat==="SANDBAR"?4:9),0,100);G.grounded++;G.events.push({t:G.t,k:"ground"});toast("AGROUND ON "+s.name.toUpperCase()+"!");radio("We are aground, Captain! Off, off \u2014 she grinds on the "+s.cat.toLowerCase()+".");shake=8;sfx(70,.5,"sawtooth",.25);P.stuck=0.9;}
+        if(Math.abs(P.spd)>65&&P.stuck<=0){P.hull=clamp(P.hull-(s.cat==="SANDBAR"?4:9),0,100);G.grounded++;G.events.push({t:G.t,k:"ground"});toast("AGROUND ON "+s.name.toUpperCase()+"!");radio("We are aground, Captain! Off, off \u2014 she grinds on the "+s.cat.toLowerCase()+".");shake=8;sfx(70,.5,"sawtooth",.25);P.stuck=0.9;}
         const push=(s.r*0.82-d)+2,pa=Math.atan2(P.y-s.y,P.x-s.x);
         P.x+=Math.cos(pa)*push;P.y+=Math.sin(pa)*push;P.spd*=0.3;
       }
@@ -1541,7 +1614,7 @@ function update(dt){
   if(G.galleon&&!G.galleon.dead){const g2=G.galleon;
     const want=Math.atan2(g2.legTgt[1]-g2.y,g2.legTgt[0]-g2.x);
     g2.h+=clamp(norm(want-g2.h),-dt*0.2,dt*0.2);
-    g2.x+=Math.cos(g2.h)*26*dt;g2.y+=Math.sin(g2.h)*26*dt;
+    g2.x+=Math.cos(g2.h)*52*dt;g2.y+=Math.sin(g2.h)*52*dt;
     if(dist(g2.x,g2.y,g2.legTgt[0],g2.legTgt[1])<90)g2.legTgt=g2.legTgt===GALLEON_ROUTE[0]?GALLEON_ROUTE[1]:GALLEON_ROUTE[0];
     g2.rl-=dt;
     if(g2.rl<=0&&dist(P.x,P.y,g2.x,g2.y)<300&&!G.cardsOpen&&!G.prizeOpen&&!B)enemyFire(g2);
@@ -1551,7 +1624,7 @@ function update(dt){
     const tx=P.x-Math.cos(P.h)*130-Math.sin(P.h)*46,ty=P.y-Math.sin(P.h)*130+Math.cos(P.h)*46;
     const want2=Math.atan2(ty-cs.y,tx-cs.x);
     cs.h+=clamp(norm(want2-cs.h),-dt*0.8,dt*0.8);
-    cs.x+=Math.cos(cs.h)*195*dt;cs.y+=Math.sin(cs.h)*195*dt;
+    cs.x+=Math.cos(cs.h)*390*dt;cs.y+=Math.sin(cs.h)*390*dt;
     if(cs.t<=0){G.consort=null;radio("The consort parts company, Captain, and is away for her own port.");}
   }
   enemies=enemies.filter(e=>!(e.dead&&e.sinkT>3.6));
@@ -1559,7 +1632,7 @@ function update(dt){
   G.treasureNear=null;
   if(G.treasures){let bd2=1e9;G.treasures.forEach(t=>{if(!t.got){const d=dist(P.x,P.y,t.x,t.y);if(d<bd2){bd2=d;G.treasureNear={t:t,d:bd2};}}});}
   if(promptEnemy&&!B){pr.textContent="F \u00B7 GRAPPLE & BOARD THE "+promptEnemy.ship.toUpperCase()+" ("+promptEnemy.captain.toUpperCase()+")";pr.style.opacity=1;}
-  else if(G.treasureNear&&G.treasureNear.d<130&&!B){const tn=G.treasureNear;pr.textContent="X \u00B7 RAISE "+tn.t.name+" \u00B7 BEARING "+compassOf(Math.atan2(tn.t.y-P.y,tn.t.x-P.x))+" "+Math.round(tn.d*1.35)+" YD";pr.style.opacity=1;}
+  else if(G.treasureNear&&G.treasureNear.d<200&&!B){const tn=G.treasureNear;pr.textContent="X \u00B7 RAISE "+tn.t.name+" \u00B7 BEARING "+compassOf(Math.atan2(tn.t.y-P.y,tn.t.x-P.x))+" "+Math.round(tn.d*1.35)+" YD";pr.style.opacity=1;}
   else pr.style.opacity=0;
   /* balls */
   for(const bl of balls){
@@ -1586,7 +1659,12 @@ function kHullForBoard(e){return e.max+1;} // any live enemy alongside may be gr
 /* ================= rendering ================= */
 const projM=mPersp(0.96,1280/800,1,12000);
 let skyGlow=0;
-let camMode="title", camPos=[700,180,1900], camTgt=[700,10,1150], viewM=mIdent();
+let camMode="title", camPos=[1455,180,1810], camTgt=[1455,10,1095], viewM=mIdent();
+/* v7.3 mouse camera (Cio's order): the wheel dollies the chase camera in and out,
+   dragging with the left button orbits it around the ship. The orbit offset holds
+   while you manoeuvre and melts back to the chase line after ~3.5 s of straight
+   sailing with no drag and no rudder. */
+let camZoom=1, camYawOff=0, camPitchOff=0, camDrag=null, camIdleT=0;
 function shipModel(o,heel,pitch,bobY){
   return mMul(mTrans(o.x,bobY,o.y),mMul(mRotY(-o.h),mMul(mRotX(heel),mRotZ(pitch))));
 }
@@ -1603,7 +1681,7 @@ function render(timeNow){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(U.time,tSec);
   gl.uniform3f(U.cam,camPos[0],camPos[1],camPos[2]);
-  gl.uniform1f(U.fogDen,camMode==="chart"?0.00010:0.00046+((typeof G!=="undefined"&&G&&G.fogBoost)||0));
+  gl.uniform1f(U.fogDen,camMode==="chart"?0.00007:0.00046+((typeof G!=="undefined"&&G&&G.fogBoost)||0));
   viewM=mLook(camPos,camTgt,[0,1,0]);
   /* sky, pinned to the camera */
   gl.depthMask(false);
@@ -1619,7 +1697,7 @@ function render(timeNow){
   /* ships */
   const bobY=Math.sin(tSec*0.85+P.x*0.02)*0.8-P.flood*0.028;
   const pitch=Math.sin(tSec*0.6)*0.018+(P.spd>10?0.012:0);
-  drawMesh(shipPlayer,shipModel(P,P.heel*0.55,pitch,bobY),viewM,projM,0,1);
+  drawMesh(P.sail>=0.8?shipPlayerFull:P.sail>=0.3?shipPlayerHalf:shipPlayerFurled,shipModel(P,P.heel*0.55,pitch,bobY),viewM,projM,0,1);
   for(const e of enemies){
     const sink=e.dead?e.sinkT:0;
     const m=shipModel(e,sink*0.22+Math.sin(tSec*0.8+e.x)*0.02,sink*0.10,-sink*sink*1.6+Math.sin(tSec*0.9+e.y*0.02)*0.7);
@@ -1703,34 +1781,44 @@ const fxC=$("fx").getContext("2d");
 function drawFx(){
   const c=fxC;c.clearRect(0,0,1280,800);
   if(camMode==="chart"){
-    c.strokeStyle="rgba(23,18,28,.20)";c.lineWidth=1;c.setLineDash([5,5]);
+    c.strokeStyle="rgba(22,40,63,.22)";c.lineWidth=1;c.setLineDash([5,5]);
     for(let i=0;i<=8;i++){const a=project(i*(WORLD.w/8),2,0),b2=project(i*(WORLD.w/8),2,WORLD.h);if(a&&b2){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b2.x,b2.y);c.stroke();}}
     for(let j=0;j<=8;j++){const a=project(0,2,j*(WORLD.h/8)),b2=project(WORLD.w,2,j*(WORLD.h/8));if(a&&b2){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b2.x,b2.y);c.stroke();}}
-    c.setLineDash([]);c.fillStyle="rgba(23,18,28,.8)";c.font="700 14px Georgia,serif";
+    c.setLineDash([]);c.fillStyle="rgba(22,40,63,.85)";c.font="700 14px Arial,sans-serif";
     for(let i=0;i<8;i++)for(let j=0;j<8;j++){const pr=project(i*(WORLD.w/8)+26,2,j*(WORLD.h/8)+26);if(pr)c.fillText("ABCDEFGH"[i]+(j+1),pr.x,pr.y);}
     return;
   }
   if(!started||!G||G.over||G.boarding||G.cardsOpen)return;
   /* v7.2 fired broadsides: bold dotted trajectory arcs + target markers */
   const nowS=performance.now()/1000;
-  shotFx=shotFx.filter(s2=>shotMode||nowS-s2.wall<s2.T+0.55);
+  shotFx=shotFx.filter(s2=>shotMode||nowS-s2.wall<s2.T+1.05);
   for(const sx2 of shotFx){
     const age=shotMode?sx2.T*0.5:nowS-sx2.wall;
     const fade=shotMode?1:clamp(1-Math.max(0,age-sx2.T)/0.55,0,1);
     if(fade<=0)continue;
-    const N=sx2.type==="grape"?22:(sx2.type==="swivel"?24:16);
+    const N=sx2.type==="grape"?22:(sx2.type==="swivel"?24:(sx2.type==="chain"?18:16));
     const pts=[];
     for(let i=0;i<=N;i++){
       const t=sx2.T*i/N;
       pts.push(project(sx2.x+sx2.vx*t,sx2.y+sx2.vy*t-31*t*t,sx2.z+sx2.vz*t));
     }
     c.save();c.globalAlpha=fade*(sx2.foe?0.7:1);
+    /* v7.3: the fall shadow - a dark dotted track on the water directly under the
+       arc, converging on the same fall point (the reference crop's second path) */
+    if(fade>0){
+      c.fillStyle=sx2.foe?"rgba(24,18,14,.30)":"rgba(24,18,14,.48)";
+      for(let i=0;i<=N;i++){
+        const t=sx2.T*i/N;
+        const sp2=project(sx2.x+sx2.vx*t,2,sx2.z+sx2.vz*t);
+        if(sp2){c.beginPath();c.arc(sp2.x,sp2.y,3,0,TAU);c.fill();}
+      }
+    }
     for(let i=0;i<pts.length;i++){
       const pr=pts[i];if(!pr)continue;
       if(sx2.type==="chain"&&!sx2.foe){
-        if(i>0&&pts[i-1]){c.strokeStyle="rgba(46,32,16,.85)";c.lineWidth=2;c.beginPath();c.moveTo(pts[i-1].x,pts[i-1].y);c.lineTo(pr.x,pr.y);c.stroke();}
-        c.strokeStyle="#f2b23b";c.lineWidth=2.6;c.beginPath();c.arc(pr.x,pr.y,5.2,0,TAU);c.stroke();
-        c.fillStyle="rgba(242,178,59,.22)";c.fill();
+        if(i>0&&pts[i-1]){c.strokeStyle="rgba(46,32,16,.9)";c.lineWidth=3;c.beginPath();c.moveTo(pts[i-1].x,pts[i-1].y);c.lineTo(pr.x,pr.y);c.stroke();}
+        c.strokeStyle="#f2b23b";c.lineWidth=3.4;c.beginPath();c.arc(pr.x,pr.y,9,0,TAU);c.stroke();
+        c.fillStyle="rgba(242,178,59,.30)";c.fill();
       }else if(sx2.type==="grape"){
         c.fillStyle=sx2.foe?"#e8b9a0":"#3a2e22";
         for(const o of [[0,0],[4,-3],[-4,2],[2,4]]){c.beginPath();c.arc(pr.x+o[0],pr.y+o[1],2.1,0,TAU);c.fill();}
@@ -1740,23 +1828,52 @@ function drawFx(){
       }else if(sx2.type==="swivel"){
         c.fillStyle=sx2.foe?"#d8cfc0":"#57493a";c.beginPath();c.arc(pr.x,pr.y,2.4,0,TAU);c.fill();
       }else{
-        c.fillStyle=sx2.foe?"#4a3436":"#241f1b";c.beginPath();c.arc(pr.x,pr.y,sx2.type==="long"?5:4.4,0,TAU);c.fill();
-        c.fillStyle="rgba(255,240,210,.5)";c.beginPath();c.arc(pr.x-1.4,pr.y-1.4,1.3,0,TAU);c.fill();
+        c.fillStyle=sx2.foe?"#4a3436":"#241f1b";c.beginPath();c.arc(pr.x,pr.y,sx2.type==="long"?7:6.2,0,TAU);c.fill();
+        c.fillStyle="rgba(255,240,210,.5)";c.beginPath();c.arc(pr.x-1.8,pr.y-1.8,1.7,0,TAU);c.fill();
       }
     }
-    /* target marker at the fall point: red rings and a white cross */
+    /* target marker at the fall point: the reference's red pill with a white
+       cross, ringed so it reads at any range */
     const mp=project(sx2.fx,3,sx2.fz);
     if(mp){
       const pulse=shotMode?0:Math.sin(nowS*7)*1.6;
-      c.strokeStyle="#d23b2a";c.lineWidth=3.4;
-      c.beginPath();c.arc(mp.x,mp.y,13+pulse,0,TAU);c.stroke();
       c.strokeStyle="rgba(210,59,42,.55)";c.lineWidth=2;
-      c.beginPath();c.arc(mp.x,mp.y,19+pulse,0,TAU);c.stroke();
-      c.strokeStyle="#ffffff";c.lineWidth=2.6;
-      c.beginPath();c.moveTo(mp.x-8,mp.y);c.lineTo(mp.x+8,mp.y);c.moveTo(mp.x,mp.y-8);c.lineTo(mp.x,mp.y+8);c.stroke();
-      c.fillStyle="#d23b2a";c.beginPath();c.arc(mp.x,mp.y,2.6,0,TAU);c.fill();
+      c.beginPath();c.arc(mp.x,mp.y,21+pulse,0,TAU);c.stroke();
+      c.fillStyle="#d23b2a";
+      c.beginPath();c.ellipse(mp.x,mp.y,17.5,11,0,0,TAU);c.fill();
+      c.strokeStyle="#ffffff";c.lineWidth=2.8;
+      c.beginPath();c.moveTo(mp.x-8,mp.y);c.lineTo(mp.x+8,mp.y);c.moveTo(mp.x,mp.y-6.5);c.lineTo(mp.x,mp.y+6.5);c.stroke();
     }
     c.restore();
+    /* v7.3 water impact (Cio's order, from the reference crop): where the volley
+       strikes the sea - expanding pale-golden splash rings, dark splash ovals and
+       a warm glow, blooming for ~1 s, plus a real spray burst from the particle
+       system. In dossier shots the bloom is frozen mid-flower at the fall point. */
+    const iAge=shotMode?0.45:(nowS-sx2.wall-sx2.T);
+    if(iAge>=0&&iAge<=1){
+      const ip=project(sx2.fx,2,sx2.fz), ip2=project(sx2.fx+12,2,sx2.fz);
+      if(ip&&ip2){
+        const pxu=Math.max(0.4,Math.hypot(ip2.x-ip.x,ip2.y-ip.y)/12);
+        c.save();c.globalAlpha=sx2.foe?0.7:1;
+        const glow=c.createRadialGradient(ip.x,ip.y,2,ip.x,ip.y,34*pxu);
+        glow.addColorStop(0,"rgba(255,216,130,"+(0.55*(1-iAge))+")");
+        glow.addColorStop(1,"rgba(255,216,130,0)");
+        c.fillStyle=glow;c.beginPath();c.arc(ip.x,ip.y,34*pxu,0,TAU);c.fill();
+        for(let k2=0;k2<3;k2++){
+          const ph=iAge*1.2-k2*0.16;if(ph<=0||ph>=1)continue;
+          c.strokeStyle="rgba(255,220,140,"+(0.9*(1-ph))+")";c.lineWidth=1+3*(1-ph);
+          c.beginPath();c.ellipse(ip.x,ip.y,(5+ph*30)*pxu,(5+ph*30)*pxu*0.40,0,0,TAU);c.stroke();
+        }
+        c.fillStyle="rgba(26,20,14,"+(0.38*(1-iAge*0.7))+")";
+        const seedO=Math.abs(Math.sin(sx2.fx*12.9898+sx2.fz*78.233))*6.28;
+        for(let k2=0;k2<4;k2++){
+          const oa=seedO+k2*1.7,od=(4+k2*3.5)*pxu;
+          c.beginPath();c.ellipse(ip.x+Math.cos(oa)*od,ip.y+Math.sin(oa)*od*0.4,Math.max(1.2,(6.5-k2)*pxu*1.6),Math.max(0.6,(6.5-k2)*pxu*0.65),0,0,TAU);c.fill();
+        }
+        c.restore();
+      }
+      if(!shotMode&&!sx2.splashed){sx2.splashed=true;splash(sx2.fx,sx2.fz,true);}
+    }
   }
   let tgt=null,bd=1e9;
   const all=G.galleon&&!G.galleon.dead?enemies.concat([G.galleon]):enemies;
@@ -1781,7 +1898,7 @@ function drawFx(){
 const miniCtx=$("mini").getContext("2d");
 function drawMini(){
   const c=miniCtx,W=168,H=104;
-  c.fillStyle="#0d4a5a";c.fillRect(0,0,W,H);
+  c.fillStyle="#146b7d";c.fillRect(0,0,W,H);
   const sx=W/WORLD.w,sy=H/WORLD.h;
   if(G&&G.inked){c.fillStyle="rgba(242,169,59,.20)";
     G.inked.forEach(k=>{const gx=k%8,gy=Math.floor(k/8);c.fillRect(gx*(W/8),gy*(H/8),W/8,H/8);});}
@@ -1795,7 +1912,7 @@ function drawMini(){
   if(G&&G.treasures){c.fillStyle="#ffd76a";
     G.treasures.forEach(t=>{if(!t.got){c.beginPath();c.arc(t.x*sx,t.y*sy,2.4,0,TAU);c.fill();}});}
   c.strokeStyle="rgba(253,246,221,.25)";c.strokeRect(0.5,0.5,W-1,H-1);
-  c.fillStyle="rgba(253,246,221,.85)";c.font="700 7px Georgia,serif";
+  c.fillStyle="rgba(253,246,221,.85)";c.font="700 7px Arial,sans-serif";
   for(let i=0;i<8;i++)c.fillText("ABCDEFGH"[i],4+i*(W/8),8);
   for(let j=0;j<8;j++)c.fillText(""+(j+1),2,12+j*(H/8));
 }
@@ -1820,12 +1937,13 @@ function syncHUD(){
   const sailName=rel<0.42?"IN IRONS":rel<1.15?"CLOSE HAUL":rel<2.25?"BEAM REACH":"RUNNING FREE";
   const glass=30.32-(330-Math.max(0,G.storm))/330*1.15;
   const gTrend=G.storm<110?"FALLING FAST":G.storm<220?"FALLING":"STEADY";
-  $("windTxt").innerHTML="WIND "+compassShort(wind.dir)+" "+Math.round(wind.spd*(G.gust>1?1.4:1))+" KN<br><b>"+sailName+" "+(Math.abs(P.spd)*0.032).toFixed(1)+" KN</b><br>GLASS "+glass.toFixed(2)+" "+gTrend;
+  $("windTxt").innerHTML="WIND "+compassShort(wind.dir)+" "+Math.round(wind.spd*(G.gust>1?1.4:1))+" KN<br><b>"+sailName+" "+(Math.abs(P.spd)*0.016).toFixed(1)+" KN</b><br>GLASS "+glass.toFixed(2)+" "+gTrend;
   if(G.galleon&&!G.galleon.dead){const ga=Math.atan2(G.galleon.y-P.y,G.galleon.x-P.x);
     setText("galTxt","GOLDEN GALLEON \u00B7 BRG "+compassShort(ga)+" "+Math.round(dist(P.x,P.y,G.galleon.x,G.galleon.y)*1.35)+" YD");}
   else setText("galTxt",G.consort?"CONSORT: THE "+G.consort.ship.toUpperCase():"");
   $("needle").style.transform="rotate("+Math.round(bearingOf(wind.dir)*180/Math.PI)+"deg)";
   setText("shGuns",""+P.guns);setText("shSails",""+P.crew.sails);setText("shGunCrew",""+P.crew.guns);setText("shPumps",""+P.crew.pumps);
+  setText("shSailSet",["FURLED","HALF","FULL"][P.sailSet===undefined?2:P.sailSet]);
   setText("shReload",reloadTime().toFixed(0)+" S");
   setText("shHeel","x"+multNow()+(Math.abs(P.heel)>0.5?" \u00B7 ON THE RAIL":""));
   const bar=$("cargoBar");
@@ -1867,11 +1985,11 @@ function updateCamera(dt){
   let eye,tgt,fast=false;
   if(camMode==="title"){
     const a=performance.now()/9000;
-    eye=[1064+Math.cos(a)*600,210,1568+Math.sin(a)*600];tgt=[1064,12,1568];
+    eye=[2211+Math.cos(a)*750,230,1493+Math.sin(a)*750];tgt=[2211,12,1493];
     camPos=eye;camTgt=tgt;return;
   }
-  if(camMode==="chart"){camPos=[2310,3670,3000];camTgt=[2310,0,1365];return;}
-  if(camMode==="shot1"){camPos=[2378,125,1703];camTgt=[2788,20,1413];return;}
+  if(camMode==="chart"){camPos=[4800,5270,3648];camTgt=[4800,0,1300];return;}
+  if(camMode==="shot1"){camPos=[5445,64,682];camTgt=[5780,22,516];return;}
   if(camMode==="end"){
     const a=shotMode?2.2:performance.now()/14000;
     eye=[P.x+Math.cos(a)*265,118,P.y+Math.sin(a)*265];tgt=[P.x,14,P.y];fast=shotMode;
@@ -1879,8 +1997,12 @@ function updateCamera(dt){
     const e=G.boarding.e,mx=(P.x+e.x)/2,mz=(P.y+e.y)/2,sa=P.h-Math.PI/2+0.55;
     eye=[mx+Math.cos(sa)*252,72,mz+Math.sin(sa)*252];tgt=[mx,13,mz];fast=false;
   }else{
-    const back=P.h+Math.PI;
-    eye=[P.x+Math.cos(back)*168,64+Math.abs(P.spd)*0.05,P.y+Math.sin(back)*168];
+    if(!camDrag&&!keys["KeyA"]&&!keys["KeyD"]&&!keys["ArrowLeft"]&&!keys["ArrowRight"]&&!touchTurn){
+      camIdleT+=dt;
+      if(camIdleT>3.5){const kk=1-Math.exp(-dt*1.4);camYawOff=lerp(camYawOff,0,kk);camPitchOff=lerp(camPitchOff,0,kk);}
+    }else camIdleT=0;
+    const back=P.h+Math.PI+camYawOff, cd=168*camZoom;
+    eye=[P.x+Math.cos(back)*cd,64+Math.abs(P.spd)*0.025+camPitchOff,P.y+Math.sin(back)*cd];
     tgt=[P.x+Math.cos(P.h)*72,13,P.y+Math.sin(P.h)*72];
   }
   const k=fast?1:1-Math.exp(-dt*3.2);
@@ -1903,14 +2025,14 @@ function drawVoyChart(){
     H2.forEach((h,i)=>{const x=30+i/(H2.length-1)*(W-44),y=H-24-get(h)*(H-46);i?c.lineTo(x,y):c.moveTo(x,y);});
     c.stroke();
   }
-  line(h=>h.spd/240,"#c33b2a",2.2);
+  line(h=>h.spd/480,"#c33b2a",2.2);
   line(h=>h.heel/0.85,"#0e5f74",1.6);
   const kc={sunk:"#c33b2a",board:"#7a4b12",post:"#0e5f74",wind:"#888",ground:"#b3541e"};
   G.events.forEach(ev=>{
     const x=30+(ev.t/maxT)*(W-44);
     c.strokeStyle=kc[ev.k]||"#999";c.setLineDash([2,3]);c.beginPath();c.moveTo(x,8);c.lineTo(x,H-22);c.stroke();c.setLineDash([]);
   });
-  c.fillStyle="#5a4a28";c.font="700 9px Georgia,serif";c.fillText("RED \u00B7 KNOTS UNDER SAIL      TEAL \u00B7 HEEL ON THE RAIL",30,H-8);
+  c.fillStyle="#5a4a28";c.font="700 9px Arial,sans-serif";c.fillText("RED \u00B7 KNOTS UNDER SAIL      TEAL \u00B7 HEEL ON THE RAIL",30,H-8);
 }
 function endGame(win){
   if(G.over)return;G.win=win;G.over=true;
@@ -1972,25 +2094,26 @@ function runShot(n){
     ["blood","prize","sharp","dead","ports"].forEach(id=>G.feats[id]=1);
     PORTS.forEach((p,i)=>{if(i<6)p.made=true;});
     G.dayOverride=9;G.bellsOverride=6;
-    P.gold=34;P.hull=88;P.guns=4;P.x=2660;P.y=1400;P.h=-1.47;P.spd=172;P.sail=1;P.heel=0.42;
+    P.gold=34;P.hull=88;P.guns=4;P.x=5600;P.y=500;P.h=-1.47;P.spd=344;P.sail=1;P.sailSet=2;P.sailTgt=1;P.heel=0.42;
     wind.dir=2.36;wind.spd=14;
-    const e=stageEnemy("voc",2,2884,1422,-1.2);e.hull=61;
+    const e=stageEnemy("voc",2,5832,522,-1.2);e.hull=61;
     vrng=mulberry(5001);
+    G.shotIdx=1; // v7.3 cover: the chain broadside, like the reference crop
     fire("stbd");
     for(let s=0;s<9;s++)for(const bl of balls){bl.vy-=62*0.045;bl.x+=bl.vx*0.045;bl.y+=bl.vy*0.045;bl.z+=bl.vz*0.045;}
     puff(e.x,14,e.y,"#ffb070",8,3,12,9,0.8);
-    puff(2677,12,1402,"#e9e2d2",6,3,9,4,1.1);
+    puff(5617,12,502,"#e9e2d2",6,3,9,4,1.1);
     camMode="shot1";
     $("coverOv").classList.remove("hidden");
     setText("featsLine","FEATS SEALED 5 OF 12 \u00B7 FIRST BLOOD \u00B7 PRIZE TAKEN \u00B7 SHARPSHOOTER \u00B7 DEAD EYE \u00B7 SIX PORTS");
-    G.fact=[-20,45,30,35];G.officers=[0,1,2];G.shotIdx=0;P.warm=1.8;
-    G.inked=new Set([27,28,35,36,20,21,29,37,43,44,45,34,26,18,42,50,51,52,33,41,49,57,25]);
+    G.fact=[-20,45,30,35];G.officers=[0,1,2];G.shotIdx=1;P.warm=1.8;
+    G.inked=new Set([27,28,35,36,20,21,29,37,43,44,45,34,26,18,42,50,51,52,33,41,49,57,25,12]);
     G.treasures.forEach((t,i)=>{if(i<2)t.got=true;});G.treasuresFound=2;
   }
   if(n===2){
     G.score=12480;G.portsMade=6;G.commIdx=5;G.commDone=5;
     PORTS.forEach((p,i)=>{if(i<6)p.made=true;});
-    P.x=2870;P.y=1568;P.h=1.2;P.sail=1;P.spd=150;P.heel=0.3;
+    P.x=5964;P.y=1493;P.h=1.2;P.sail=1;P.sailSet=2;P.sailTgt=1;P.spd=300;P.heel=0.3;
     wind.dir=2.36;wind.spd=14;
     camMode="chart";
     hideChrome();
@@ -2007,7 +2130,7 @@ function runShot(n){
       return "<div class='wrow'><span>"+r.name+"</span><span>"+(cnt?cnt+" PORTS":"OPEN WATER")+"</span></div>";
     }).join("");
     layoutWanted();
-    const wAnch=[[3290,910],[3010,1750],[1540,2030],[1190,2240],[3500,630],[2730,700],[2590,420],[2100,2170],[1050,490]];
+    const wAnch=[[6836,867],[6255,1667],[3200,1933],[2473,2133],[7273,600],[5673,667],[5382,400],[4364,2067],[2182,467]];
     $("windArrows").innerHTML=REGIONS.map((r,i)=>{
       const a=wAnch[i],pr=project(a[0],30,a[1]);if(!pr)return "";
       const deg=Math.round(((wind.dir+i*0.35+Math.PI/2+TAU)%TAU)*180/Math.PI);
@@ -2021,7 +2144,7 @@ function runShot(n){
   }
   if(n===3){
     G.t=42;G.storm=288;G.score=3480;G.legScores=[1900,1580,0];G.postsCalled=1;POSTS[0].visited=true;
-    P.gold=40;P.hull=92;P.x=2100;P.y=1260;P.h=-0.7;P.spd=0;P.sail=0.6;P.heel=0.1;
+    P.gold=40;P.hull=92;P.x=4364;P.y=1200;P.h=-0.7;P.spd=0;P.sail=0.55;P.sailSet=1;P.sailTgt=0.55;P.heel=0.1;
     wind.dir=0.2;wind.spd=11;
     const e=stageEnemy("voc",6,0,0,-0.7);
     e.x=P.x+Math.cos(P.h+Math.PI/2)*36;e.y=P.y+Math.sin(P.h+Math.PI/2)*36;e.h=P.h;
@@ -2033,6 +2156,7 @@ function runShot(n){
     syncBoard();
     e.x+=Math.cos(P.h)*24;e.y+=Math.sin(P.h)*24;
     camMode="chase";
+    $("radio").style.opacity=0; // v7.3: keep the staged frame clean of the radio line
   }
   if(n===4){
     G.score=26500;G.legScores=[5200,4380,2900];G.sunk=4;G.boardWins=1;G.captainsTaken=2;G.portsMade=7;
@@ -2045,7 +2169,7 @@ function runShot(n){
     G.fact=[-20,45,30,35];G.officers=[0,1];
     G.inked=new Set([27,28,35,36,20,21,29,37,43,44,45,34,26,18,42,50,51,52,33,41,49,57,25]);
     G.treasures.forEach((t,i)=>{if(i<2)t.got=true;});G.treasuresFound=2;
-    P.gold=34;P.hull=84;P.x=2100;P.y=1260;P.h=-0.7;P.spd=0;P.sail=0.5;P.heel=0.1;
+    P.gold=34;P.hull=84;P.x=4364;P.y=1200;P.h=-0.7;P.spd=0;P.sail=0.55;P.sailSet=1;P.sailTgt=0.55;P.heel=0.1;
     wind.dir=0.2;wind.spd=11;
     const e=stageEnemy("voc",6,P.x+Math.cos(P.h+Math.PI/2)*36,P.y+Math.sin(P.h+Math.PI/2)*36,P.h);
     e.dead=true;
@@ -2063,7 +2187,7 @@ function runShot(n){
 function layoutWanted(){
   updateCamera(1);
   viewM=mLook(camPos,camTgt,[0,1,0]);
-  const spots=[{cap:6,ax:3374,ay:1512,dx:-150,dy:-190},{cap:5,ax:3010,ay:980,dx:-215,dy:-60},{cap:0,ax:1260,ay:2184,dx:-140,dy:-180}];
+  const spots=[{cap:6,ax:7011,ay:1440,dx:-190,dy:185},{cap:5,ax:6255,ay:933,dx:-215,dy:-60},{cap:0,ax:2618,ay:2080,dx:-140,dy:-180}];
   $("wantedBox").innerHTML=spots.map(s=>{
     const c=CAPTAINS[s.cap],pr=project(s.ax,30,s.ay);
     const x=pr?pr.x+s.dx:0,y=pr?pr.y+s.dy:0;
@@ -2083,7 +2207,7 @@ if(new URLSearchParams(location.search).get("test")==="1"){
     const R=[];const ok=(n,c)=>R.push((c?"PASS":"FAIL")+" "+n);
     try{
       newGame();started=true;$("titleScr").classList.add("hidden");camMode="chase";
-      P.x=2310;P.y=1400;P.h=1.2;P.sail=1;
+      P.x=4800;P.y=1333;P.h=1.2;P.sail=1;P.sailSet=2;P.sailTgt=1;
       const bx=P.x+Math.cos(P.h+Math.PI/2)*150,bz=P.y+Math.sin(P.h+Math.PI/2)*150;
       const e1=stageEnemy("pirate",1,bx,bz,0);
       G.shotIdx=0;fire("stbd");ok("round shot fires",P.rl.stbd>0);
@@ -2123,6 +2247,8 @@ function restart(){
 document.addEventListener("keydown",e=>{
   keys[e.code]=true;
   if(!started&&(e.code==="Enter"||e.code==="Space")){startGame();return;}
+  if(!e.repeat&&(e.code==="KeyW"||e.code==="ArrowUp"))stepSail(1);
+  if(!e.repeat&&(e.code==="KeyS"||e.code==="ArrowDown"))stepSail(-1);
   if(e.code==="KeyQ")fire("port");
   if(e.code==="KeyE")fire("stbd");
   if(e.code==="KeyB")bribe();
@@ -2164,9 +2290,26 @@ function bindTouch(k,down,up){
   el.addEventListener("touchend",e=>{e.preventDefault();if(up)up();},{passive:false});
   el.addEventListener("mousedown",down);el.addEventListener("mouseup",()=>{if(up)up();});
 }
+/* v7.3 mouse camera: wheel zoom + left-drag orbit (keyboard play untouched) */
+addEventListener("wheel",e=>{
+  if(!started||shotMode||!G||G.over)return;
+  camZoom=clamp(camZoom*(e.deltaY>0?1.13:0.885),0.45,2.2);
+},{passive:true});
+addEventListener("mousedown",e=>{
+  if(!started||shotMode||e.button!==0)return;
+  if(e.target.closest&&e.target.closest("button,.panel,#titleScr,#endOv,#prizeOv,#boardPanel,#portPanel"))return;
+  camDrag={x:e.clientX,y:e.clientY};camIdleT=0;
+});
+addEventListener("mousemove",e=>{
+  if(!camDrag)return;
+  camYawOff-=(e.clientX-camDrag.x)*0.005;
+  camPitchOff=clamp(camPitchOff+(e.clientY-camDrag.y)*0.35,-16,55);
+  camDrag={x:e.clientX,y:e.clientY};camIdleT=0;
+});
+addEventListener("mouseup",()=>{camDrag=null;});
 bindTouch("left",()=>{touchTurn=-1;},()=>{touchTurn=0;});
 bindTouch("right",()=>{touchTurn=1;},()=>{touchTurn=0;});
-bindTouch("sail",()=>{P.sail=P.sail>0.5?0.35:1;});
+bindTouch("sail",()=>{if(!started||G.over)return;P.sailSet=((P.sailSet===undefined?2:P.sailSet)+2)%3;P.sailTgt=SAILSTEPS[P.sailSet][1];toast("SAILS "+SAILSTEPS[P.sailSet][0]);});
 bindTouch("fire",()=>{if(P.rl.port<=0)fire("port");else fire("stbd");});
 bindTouch("board",()=>{if(G.boarding&&!G.boarding.done)boardChoice(0);else if(promptEnemy)startBoarding(promptEnemy);});
 function fit(){

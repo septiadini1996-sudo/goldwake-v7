@@ -15,10 +15,11 @@ that never stops.
 ## The run — v7, the whole sea widened
 
 - **28 named ports** across **9 living waters**, from Ambon to Banda Neira —
-  and **144 isles** scattered deterministically between them in a sea widened
-  ×1.4 (4,620 × 2,730), every pair of isles keeping at least 72 units of open
-  water between their shores (v7.2: the full count restored without the
-  crowding — see REPORT-v72.md; v7.1's sealed hulls and detailing sail on)
+  and **144 isles** scattered deterministically between them in an ocean of
+  9,600 × 2,600 yards: isle radii 35–96 (avg 64.7), centres never closer than
+  135, never within 240 of a port, and a 45-yard shore-gap floor so every
+  channel stays sailable (v7.3, see REPORT-v73.md; v7.2's detailing and
+  v7.1's sealed hulls sail on)
 - **12 named captains** with bounties (500–1,200 doubloons), then **6 sea lords**
   (2,200–3,500) once the captains are spent
 - **12 ship classes**, from a 44-hull perahu mayang to the sea lords' war jong
@@ -54,7 +55,9 @@ that never stops.
 
 | Key | Action |
 |---|---|
-| W/S | Sails up / down |
+| W/S | Step the sails up / down: FULL → HALF → FURLED (speed follows the canvas set) |
+| Mouse wheel | Zoom the chase camera |
+| Left-drag | Orbit the camera around the ship (melts back to chase view after ~3.5 s sailing straight) |
 | A/D | Rudder |
 | Q/E | Fire port / starboard broadside |
 | T | Change shot type |
