@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GOLDWAKE: The Banda Run — 3D</title>
+<link rel="icon" href="data:,">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b2e3a;font-family:Georgia,'Times New Roman',serif;color:#17121c}
+  #scaler{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0}
+  canvas#gl{position:absolute;left:0;top:0;width:1280px;height:800px;display:block}
+  .hidden{display:none!important}
+  /* ---------- shared panel chrome ---------- */
+  .panel{background:#f4e8c8;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.35);padding:10px 12px;position:relative}
+  .panel:before{content:"";position:absolute;left:50%;top:-9px;width:52px;height:12px;margin-left:-26px;background:#c96a2c;border:2px solid #17121c}
+  .panel h3{font-size:17px;letter-spacing:.06em;border-bottom:2px solid #17121c;padding-bottom:3px;margin-bottom:6px;font-weight:700}
+  .ink{color:#17121c}.gold{color:#b97a14}.red{color:#b3341f}.teal{color:#0e5a6d}
+  .bar{height:11px;background:#d8cba6;border:2px solid #17121c;position:relative}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;background:#0e7a6d}
+  .bar>i.hull{background:#3f9e4d}.bar>i.sails{background:#2b6cb0}.bar>i.crew{background:#c96a2c}.bar>i.warn{background:#b3341f}
+  /* ---------- top mission strip ---------- */
+  #strip{position:absolute;left:0;top:0;width:1280px;height:40px;background:#17121c;color:#f4e8c8;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px;letter-spacing:.05em;z-index:6}
+  #strip b{color:#ffd76a}
+  #strip .mid{font-weight:700;color:#ffd76a}
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;left:0;top:40px;width:1280px;height:760px;pointer-events:none;z-index:5}
+  #miniPanel{position:absolute;left:14px;top:12px;width:196px}
+  #miniPanel h3{font-size:15px}
+  #mini{width:168px;height:104px;display:block;margin:2px auto;background:#0d4a5a;border:2px solid #17121c}
+  #miniPanel p{font-size:12.5px;line-height:1.45;letter-spacing:.03em}
+  #compPanel{position:absolute;right:14px;top:12px;width:196px;text-align:center}
+  #compass{width:104px;height:104px;border:3px solid #17121c;border-radius:50%;margin:2px auto;background:#fdf6dd;position:relative}
+  #compass .cn{position:absolute;font-size:12px;font-weight:700}
+  #needle{position:absolute;left:50%;top:50%;width:4px;height:44px;margin-left:-2px;background:#b3341f;transform-origin:50% 100%;margin-top:-44px}
+  #needle:after{content:"";position:absolute;left:-5px;top:-9px;border:7px solid transparent;border-bottom:10px solid #b3341f}
+  #compPanel p{font-size:13px;line-height:1.5;letter-spacing:.03em}
+  #botRow{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:12px;align-items:flex-end}
+  #shipPanel{width:300px}
+  #cargoPanel{width:252px}
+  #tilesPanel{width:252px;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:none;box-shadow:none;padding:0}
+  #tilesPanel:before{display:none}
+  .tile{background:#f4e8c8;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.35);padding:6px 10px;text-align:center}
+  .tile .n{font-size:30px;font-weight:700;line-height:1}
+  .tile .l{font-size:11.5px;letter-spacing:.08em}
+  #gunsPanel{width:300px;margin-left:auto}
+  .prow{display:flex;justify-content:space-between;font-size:14.5px;line-height:1.65;letter-spacing:.02em}
+  .prow b{font-weight:700}
+  .dots{flex:1;border-bottom:2px dotted #8a7a52;margin:0 6px 5px}
+  #cargoBar{display:flex;height:20px;border:2px solid #17121c;background:#e8dcba;overflow:hidden}
+  #cargoBar>i{display:block;height:100%}
+  .gunline{display:flex;align-items:center;gap:8px;margin:4px 0}
+  .gunline .tag{font-size:13px;font-weight:700;padding:2px 8px;background:#17121c;color:#f4e8c8;letter-spacing:.05em}
+  .gunline .tag.ready{background:#b3341f}
+  .gunline .bar{flex:1}
+  #radio{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);max-width:760px;text-align:center;font-style:italic;font-size:16.5px;color:#fdf6dd;text-shadow:0 2px 6px rgba(0,0,0,.75),0 0 2px #000;opacity:0;transition:opacity .4s}
+  #toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#b3341f;color:#fff;font-size:21px;font-weight:700;letter-spacing:.06em;padding:8px 22px;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.4);opacity:0;transition:opacity .3s;white-space:nowrap}
+  #prompt{position:absolute;left:50%;bottom:210px;transform:translateX(-50%);background:#17121c;color:#ffd76a;font-size:18px;font-weight:700;letter-spacing:.05em;padding:7px 18px;border:2px solid #ffd76a;opacity:0;transition:opacity .25s}
+  #help{position:absolute;left:0;bottom:0;width:1280px;text-align:center;font-size:12.5px;color:rgba(253,246,221,.75);text-shadow:0 1px 3px #000;letter-spacing:.04em;z-index:4}
+  .plabel{position:absolute;transform:translate(-50%,-130%);font-size:13px;font-weight:700;letter-spacing:.08em;color:#fdf6dd;text-shadow:0 1px 4px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}
+  .plabel small{display:block;text-align:center;font-size:10.5px;color:#ffd76a;letter-spacing:.1em}
+  /* ---------- title screen ---------- */
+  #titleScr{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 120%,rgba(11,46,58,0) 30%,rgba(6,24,32,.55) 78%)}
+  #titleScr h1{font-size:104px;letter-spacing:.04em;color:#f2a93b;text-shadow:0 4px 0 #17121c,0 8px 26px rgba(0,0,0,.6);line-height:.95}
+  #titleScr h2{font-size:25px;color:#fdf6dd;letter-spacing:.34em;text-shadow:0 2px 8px #000;margin-top:4px}
+  #titleCard{margin-top:26px;width:660px;text-align:left}
+  #titleCard p{font-size:15.5px;line-height:1.55}
+  #titleCard .cols{display:flex;gap:18px;margin-top:8px;font-size:13.5px;line-height:1.6}
+  #sailBtn{margin-top:24px;pointer-events:auto;cursor:pointer;background:#f2a93b;border:3px solid #17121c;box-shadow:0 5px 0 #17121c;font-family:Georgia,serif;font-size:24px;font-weight:700;letter-spacing:.12em;padding:12px 42px}
+  #sailBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #17121c}
+  /* ---------- port / refit panel ---------- */
+  #portPanel{position:absolute;left:50%;top:118px;transform:translateX(-50%);width:880px;z-index:15;text-align:center}
+  #portPanel h2{font-size:34px;letter-spacing:.05em}
+  #portPanel .sub{font-size:15px;margin:2px 0 12px}
+  #cards{display:flex;gap:14px;justify-content:center}
+  .card{width:262px;background:#fdf6dd;border:3px solid #17121c;padding:14px 12px;cursor:pointer;pointer-events:auto;text-align:center}
+  .card:hover{background:#ffe9ad}
+  .card .ic{font-size:34px}
+  .card h4{font-size:18px;letter-spacing:.04em;margin:4px 0}
+  .card p{font-size:13.5px;line-height:1.45;min-height:58px}
+  .card .cost{font-weight:700;color:#b97a14;font-size:14.5px}
+  .card .key{display:inline-block;margin-top:8px;background:#17121c;color:#f4e8c8;font-size:12px;padding:2px 9px;letter-spacing:.1em}
+  /* ---------- boarding panel ---------- */
+  #boardPanel{position:absolute;left:0;bottom:0;width:1280px;z-index:14;text-align:center}
+  #boardPanel .inner{margin:0 14px 12px;background:#f4e8c8;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.35);padding:12px 18px 14px}
+  #boardPanel h2{font-size:40px;letter-spacing:.05em;line-height:1}
+  #boardSub{font-size:16.5px;color:#b97a14;font-weight:700;letter-spacing:.05em;margin:2px 0 8px}
+  .bbars{display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .bbars .side{flex:1;text-align:left}
+  .bbars .side.r{text-align:right}
+  .bbars .who{font-size:15px;font-weight:700;letter-spacing:.04em}
+  .bbars .bar{height:15px;margin-top:3px}
+  #boardNote{font-size:14.5px;font-weight:700;color:#b3341f;letter-spacing:.05em;margin:8px 0 6px}
+  #boardLog{text-align:left;font-size:14.5px;line-height:1.5;background:#fdf6dd;border:2px solid #17121c;padding:8px 12px;min-height:74px}
+  #boardLog .rd{color:#b3341f}
+  .brow{display:flex;gap:14px;justify-content:center;margin-top:10px}
+  .bbtn{pointer-events:auto;cursor:pointer;background:#fdf6dd;border:3px solid #17121c;font-family:Georgia,serif;font-size:16.5px;font-weight:700;letter-spacing:.05em;padding:9px 20px}
+  .bbtn:hover,.bbtn.sel{background:#f2a93b}
+  .bbtn .k{background:#17121c;color:#f4e8c8;font-size:12px;padding:1px 7px;margin-left:8px}
+  /* ---------- cover overlay (shot 1) ---------- */
+  #coverOv{position:absolute;inset:0;z-index:8;pointer-events:none;text-align:center}
+  #coverOv h1{font-size:96px;color:#f2a93b;text-shadow:0 4px 0 #17121c,0 8px 24px rgba(0,0,0,.55);letter-spacing:.02em;margin-top:52px;line-height:.95}
+  #coverOv .csub{display:inline-block;background:#17121c;color:#f4e8c8;font-size:19px;font-weight:700;letter-spacing:.1em;padding:5px 20px;margin-top:6px}
+  #coverOv .ltag{display:inline-block;background:#b3341f;color:#fff;font-size:17px;font-weight:700;letter-spacing:.08em;padding:5px 16px;margin-top:300px}
+  #featsLine{position:absolute;left:50%;transform:translateX(-50%);bottom:262px;width:auto;white-space:nowrap;background:rgba(23,18,28,.88);border:2px solid #f2a93b;padding:4px 16px;font-size:15.5px;font-weight:700;letter-spacing:.08em;color:#ffd76a;text-shadow:0 2px 5px #000;z-index:20}
+  /* ---------- chart overlay (shot 2) ---------- */
+  #chartOv{position:absolute;inset:0;z-index:8;pointer-events:none}
+  #chartOv h1{position:absolute;left:26px;top:52px;font-size:47px;letter-spacing:.02em;color:#17121c;text-shadow:0 1px 0 #f4e8c8}
+  #chartOv .chead{position:absolute;right:26px;top:60px;font-size:15.5px;font-weight:700;letter-spacing:.08em;color:#17121c}
+  #watersPanel{position:absolute;right:22px;top:104px;width:400px}
+  #watersPanel .wrow{display:flex;justify-content:space-between;gap:16px;border-bottom:1.5px solid #b8a678;padding:5px 0}
+  #watersPanel .wrow:last-child{border-bottom:none}
+  #watersPanel .wn{font-size:16.5px;font-weight:700;letter-spacing:.03em}
+  #watersPanel .wt{float:right;font-size:12.5px;font-weight:700;color:#b3341f;letter-spacing:.05em}
+  #watersPanel .wd{font-size:13px}
+  .wanted{position:absolute;width:128px;background:#f4e8c8;border:3px solid #17121c;text-align:center;padding:5px 4px 7px;box-shadow:0 4px 0 rgba(10,10,20,.35)}
+  .wanted .wh{background:#b3341f;color:#fff;font-weight:700;font-size:13px;letter-spacing:.14em;padding:2px 0}
+  .wanted .face{font-size:30px;line-height:1.15}
+  .wanted .wn2{font-size:14.5px;font-weight:700;letter-spacing:.03em}
+  .wanted .wb{font-size:16px;color:#b3341f;font-weight:700}
+  .wanted .wk{font-size:10.5px;letter-spacing:.08em}
+  #bigNums{position:absolute;left:26px;bottom:64px;display:flex;gap:34px;color:#17121c}
+  #bigNums .bn .n{font-size:56px;font-weight:700;line-height:.95}
+  #bigNums .bn .l{font-size:13.5px;letter-spacing:.1em;font-weight:700}
+  #bigNums .bn .n em{font-style:normal;color:#b3341f}
+  #capStrip{position:absolute;left:0;bottom:0;width:1280px;background:#17121c;color:#f4e8c8;text-align:center;font-size:16.5px;letter-spacing:.09em;padding:9px 0}
+  /* ---------- end overlay ---------- */
+  #endOv{position:absolute;inset:0;z-index:16;text-align:center}
+  #endOv h1{font-size:62px;color:#f2a93b;text-shadow:0 4px 0 #17121c,0 8px 22px rgba(0,0,0,.6);margin-top:46px;letter-spacing:.02em}
+  #endOv .esub{display:inline-block;background:#b3341f;color:#fff;font-size:17px;font-weight:700;letter-spacing:.07em;padding:5px 18px;margin-top:4px}
+  #endCols{display:flex;gap:14px;margin:16px 22px 0;text-align:left}
+  #endCols .panel{flex:1}
+  #endCols .panel.mid{flex:1.25}
+  .manifest .prow{font-size:14px}
+  #voyChart{width:100%;height:150px;display:block;background:#fdf6dd;border:2px solid #17121c}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:8px}
+  .statgrid .st{background:#17121c;color:#f4e8c8;padding:5px 7px}
+  .statgrid .st .sl{font-size:10px;letter-spacing:.09em;color:#ffd76a}
+  .statgrid .st .sv{font-size:19px;font-weight:700}
+  .legbar{display:flex;align-items:flex-end;gap:10px;height:64px;margin-top:6px}
+  .legbar .lb{flex:1;text-align:center}
+  .legbar .lb i{display:block;background:#f2a93b;border:2px solid #17121c}
+  .legbar .lb.r i{background:#b3341f}
+  .legbar .lb span{font-size:11.5px;letter-spacing:.05em}
+  .rankrow{display:flex;justify-content:space-between;font-size:14.5px;padding:4.5px 9px;border:2px solid #17121c;margin-bottom:5px;background:#fdf6dd;letter-spacing:.03em}
+  .rankrow.cur{background:#f2a93b;font-weight:700}
+  .rankrow .ra{color:#8a7a52}
+  .rankrow.cur .ra{color:#17121c}
+  #gradeBox{display:flex;gap:12px;align-items:center;margin-top:8px}
+  #grade{font-size:64px;font-weight:700;color:#b3341f;border:4px solid #b3341f;width:86px;height:86px;line-height:80px;text-align:center;transform:rotate(-6deg)}
+  #finalScore{font-size:47px;font-weight:700;line-height:1}
+  #newBest{display:inline-block;margin-top:8px;color:#b3341f;border:3px solid #b3341f;font-weight:700;font-size:16px;letter-spacing:.1em;padding:3px 12px;transform:rotate(-4deg)}
+  #endStrip{position:absolute;left:22px;right:22px;bottom:44px;background:#17121c;color:#f4e8c8;font-size:15.5px;letter-spacing:.07em;padding:8px 0;text-align:center}
+  #againBtn{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);pointer-events:auto;cursor:pointer;background:#f4e8c8;border:3px solid #17121c;font-family:Georgia,serif;font-size:16px;font-weight:700;letter-spacing:.1em;padding:6px 22px}
+  /* ---------- v7: fx overlay, range badge, prize screen, factions ---------- */
+  canvas#fx{position:absolute;left:0;top:0;width:1280px;height:800px;pointer-events:none;z-index:3}
+  #rangeBadge{position:absolute;left:50%;top:196px;transform:translateX(-50%);background:#b3341f;color:#fff;font-size:19px;font-weight:700;letter-spacing:.08em;padding:4px 16px;border:3px solid #17121c;box-shadow:0 4px 0 rgba(10,10,20,.4);z-index:7;opacity:0;transition:opacity .25s;white-space:nowrap}
+  #rollBarWrap{margin:2px 0 4px}
+  #rollWin{position:absolute;top:0;bottom:0;left:6%;width:38%;background:rgba(242,169,59,.45);border-left:2px solid #b3341f;border-right:2px solid #b3341f}
+  #boardGrape{font-size:14.5px;font-weight:700;color:#0e5a6d;letter-spacing:.04em;margin:2px 0}
+  #boardHint{font-size:12.5px;letter-spacing:.1em;color:#8a7a52;margin-top:7px;font-weight:700}
+  .factrow{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:5px}
+  .factrow .fn{width:40%;font-weight:700;letter-spacing:.02em}
+  .factrow .bar{flex:1}
+  .factrow .fs{width:96px;text-align:right;font-weight:700;font-size:12px;letter-spacing:.05em}
+  #prizeOv{position:absolute;inset:0;z-index:16;text-align:center}
+  #prizeOv h1{font-size:64px;color:#f2a93b;text-shadow:0 4px 0 #17121c,0 8px 22px rgba(0,0,0,.6);margin-top:40px;letter-spacing:.02em;line-height:.95}
+  #prizeOv .esub{display:inline-block;background:#b3341f;color:#fff;font-size:17px;font-weight:700;letter-spacing:.07em;padding:5px 18px;margin-top:4px}
+  #prizeCols{display:flex;gap:14px;margin:14px 22px 0;text-align:left}
+  #prizeCols .panel{flex:1}
+  #prizeCols .panel.mid{flex:1.25}
+  #prizeBtns{display:flex;gap:14px;justify-content:center;margin-top:14px}
+  .pbtn{pointer-events:auto;cursor:pointer;background:#fdf6dd;border:3px solid #17121c;font-family:Georgia,serif;font-size:17px;font-weight:700;letter-spacing:.05em;padding:10px 22px;box-shadow:0 4px 0 rgba(10,10,20,.35)}
+  .pbtn:hover,.pbtn.sel{background:#f2a93b}
+  .pbtn .k{background:#17121c;color:#f4e8c8;font-size:12px;padding:1px 7px;margin-left:8px}
+  #prizeStrip{position:absolute;left:22px;right:22px;bottom:16px;background:#17121c;color:#f4e8c8;font-size:15.5px;letter-spacing:.07em;padding:8px 0;text-align:center}
+  .warrow{position:absolute;transform:translate(-50%,-50%);text-align:center;color:#0e5a6d;pointer-events:none}
+  .warrow .wa{font-size:34px;line-height:1;text-shadow:0 1px 0 #f4e8c8}
+  .warrow .wl{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#17121c;background:rgba(244,232,200,.85);padding:0 4px}
+  #galleonTag{position:absolute;width:170px;background:#17121c;color:#ffd76a;border:3px solid #f2a93b;text-align:center;padding:5px 4px 7px;box-shadow:0 4px 0 rgba(10,10,20,.35);font-size:12.5px;letter-spacing:.04em}
+  #galleonTag .gt{color:#fff;font-weight:700;font-size:13.5px;letter-spacing:.06em}
+  /* ---------- touch ---------- */
+  #touch{position:absolute;inset:auto 0 0 0;z-index:18;display:none;justify-content:space-between;padding:0 10px 44px;pointer-events:none}
+  #touch button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:3px solid #17121c;background:rgba(244,232,200,.85);font-size:22px;font-family:Georgia,serif}
+  @media (pointer:coarse){#touch{display:flex}#help{display:none}}
+</style>
+</head>
+<body>
+<div id="scaler">
+  <canvas id="gl" width="1280" height="800"></canvas>
+  <canvas id="fx" width="1280" height="800"></canvas>
+  <div id="rangeBadge">RANGE 318 YD</div>
+
+  <div id="strip">
+    <div id="stripL">DAY 1 &middot; 1 BELLS</div>
+    <div class="mid" id="stripM">LETTER 1 OF 14: SINK ONE SHIP &middot; +400</div>
+    <div id="stripR">DECKHAND, RANK 1 OF 7 &middot; <b>0 DOUBLOONS</b></div>
+  </div>
+
+  <div id="hud">
+    <div class="panel" id="miniPanel">
+      <h3 id="seaName">THE INNER SEA</h3>
+      <canvas id="mini" width="168" height="104"></canvas>
+      <p id="miniTxt">SEA 6 OF 6 &middot; SQUARE A1<br>10 PORTS &middot; 0 MADE<br>WIND FROM THE NORTH-EAST</p>
+    </div>
+    <div class="panel" id="compPanel">
+      <h3>WIND</h3>
+      <div id="compass"><span class="cn" style="left:50%;top:2px;transform:translateX(-50%)">N</span><span class="cn" style="right:5px;top:44px">E</span><span class="cn" style="left:50%;bottom:2px;transform:translateX(-50%)">S</span><span class="cn" style="left:5px;top:44px">W</span><div id="needle"></div></div>
+      <p id="windTxt">WIND NE 12 KN<br><b>BEAM REACH 0.0 KN</b><br>GLASS 30.05 STEADY</p>
+      <p id="galTxt" style="color:#b3341f;font-weight:700"></p>
+    </div>
+    <div id="botRow">
+      <div class="panel" id="shipPanel">
+        <h3>THE SHIP</h3>
+        <div class="prow"><b>PINISI &middot; GUNS A SIDE</b><span class="dots"></span><span id="shGuns">3</span></div>
+        <div class="prow"><span>1 SAILS</span><span class="dots"></span><span id="shSails">10</span></div>
+        <div class="prow"><span>2 GUNS &middot; RELOAD <span id="shReload">5 S</span></span><span class="dots"></span><span id="shGunCrew">8</span></div>
+        <div class="prow"><span>3 REPAIR &middot; PUMPS</span><span class="dots"></span><span id="shPumps">6</span></div>
+        <div class="prow"><span>HEEL &middot; MULTIPLIER</span><span class="dots"></span><b id="shHeel">x1</b></div>
+        <div class="prow"><span>OFFICERS ABOARD</span><span class="dots"></span><b id="shOff">0 OF 4</b></div>
+        <div class="prow"><span>PUMPS RATE</span><span class="dots"></span><span id="shPumpRate">6 T/MIN</span></div>
+      </div>
+      <div class="panel" id="cargoPanel">
+        <h3>CARGO</h3>
+        <div id="cargoBar"></div>
+        <div class="prow"><span id="cgTons">OF 35 TONS &middot; GOODS 0 &middot; 0 OF 7</span></div>
+        <div class="prow"><b>GOLD ABOARD</b><span class="dots"></span><span id="cgGold">40 BARS</span></div>
+        <div class="prow"><span>STORM IN</span><span class="dots"></span><b class="red" id="cgStorm">5:30</b></div>
+      </div>
+      <div class="panel" id="tilesPanel">
+        <div class="tile"><div class="n" id="tCap">0</div><div class="l">CAPTAINS TAKEN</div></div>
+        <div class="tile"><div class="n" id="tFeat">0</div><div class="l">FEATS SEALED</div></div>
+        <div class="tile"><div class="n" id="tPort">0</div><div class="l">PORTS MADE</div></div>
+        <div class="tile"><div class="n" id="tLet">0</div><div class="l">LETTERS DONE</div></div>
+      </div>
+      <div class="panel" id="gunsPanel">
+        <h3>THE GUNS</h3>
+        <div class="gunline"><span class="tag ready" id="gpTag">PORT &middot; READY</span><div class="bar"><i id="gpBar" style="width:100%"></i></div></div>
+        <div class="gunline"><span class="tag" id="gsTag">STBD &middot; LOADING</span><div class="bar"><i id="gsBar" style="width:0%"></i></div></div>
+        <div class="prow"><span>SHOT &middot; T CHANGES</span><span class="dots"></span><b id="shShot">ROUND SHOT</b></div>
+        <div class="prow"><span>ROLL TIMER</span><span class="dots"></span><b id="shRoll">UP-ROLL</b></div>
+        <div class="bar" id="rollBarWrap"><i id="rollBar" style="width:0%;background:#b3341f"></i><em id="rollWin"></em></div>
+        <div class="prow"><span>HULL</span><span class="dots"></span><b id="gHull">100</b></div>
+        <div class="bar"><i class="hull" id="gHullBar" style="width:100%"></i></div>
+        <div class="prow"><span>SAILS</span><span class="dots"></span><b id="gSails">100</b></div>
+        <div class="bar"><i class="sails" id="gSailsBar" style="width:100%"></i></div>
+        <div class="prow"><span>CREW</span><span class="dots"></span><b id="gCrew">24</b></div>
+        <div class="bar"><i class="crew" id="gCrewBar" style="width:100%"></i></div>
+      </div>
+    </div>
+    <div id="radio"></div>
+    <div id="toast"></div>
+    <div id="prompt"></div>
+    <div id="labels"></div>
+  </div>
+  <div id="help">A/D RUDDER &middot; W/S SAILS &middot; Q/E FIRE PORT &amp; STARBOARD &middot; T CHANGE SHOT &middot; F GRAPPLE &amp; BOARD &middot; X RAISE TREASURE &middot; B BRIBE 6 GOLD &middot; G JETTISON GOLD &middot; 1/2/3 REFIT AT POSTS</div>
+
+  <div id="coverOv" class="hidden">
+    <h1>GIVE HER THE GUNS!</h1>
+    <div class="csub">ON THE UP-ROLL &middot; THE PINISI GOLDWAKE OPENS FIRE</div>
+    <div><span class="ltag">LONGEST SHOT 410 YD</span></div>
+    <div id="featsLine">FEATS 5 OF 12 SEALED &middot; &#9733; &#9875; &#9670; &#9679; &#9873;</div>
+  </div>
+
+  <div id="chartOv" class="hidden">
+    <h1>THE CHART OF THE BANDA SEA</h1>
+    <div class="chead">NINE WATERS &middot; TWENTY-EIGHT PORTS &middot; EVERY HUNTER PRICED</div>
+    <div class="panel" id="watersPanel"><h3>THE NINE WATERS</h3><div id="watersRows"></div></div>
+    <div id="windArrows"></div>
+    <div id="galleonTag" class="hidden"></div>
+    <div id="wantedBox"></div>
+    <div id="bigNums"></div>
+    <div id="capStrip">28 PORTS &middot; 144 ISLES &middot; 9 WATERS &middot; 78 COMMISSIONS &middot; 6 SHOT TYPES &middot; 12 SHIP CLASSES &middot; 12 NAMED CAPTAINS &middot; 6 SEA LORDS &middot; 6 TREASURE CHARTS BY BEARINGS &middot; 4 OFFICERS &middot; 4 POWERS</div>
+  </div>
+
+  <div id="portPanel" class="panel hidden">
+    <h2 id="portName">AMBALAU &middot; TRADING POST</h2>
+    <div class="sub" id="portSub">Choose 1 of 3 &middot; every minute at the dock brings the storm closer</div>
+    <div id="cards"></div>
+  </div>
+
+  <div id="boardPanel" class="hidden">
+    <div class="inner">
+      <h2>BOARDING ACTION</h2>
+      <div id="boardSub">AGAINST HEER CORNELIS SPEELMAN, CAPTAIN 7 OF 12, ABOARD THE SPEELMAN</div>
+      <div id="boardGrape"></div>
+      <div class="bbars">
+        <div class="side"><div class="who">OUR BOARDERS &middot; <span id="bbOurTxt">24 OF 24 HANDS</span></div><div class="bar"><i id="bbOur" style="width:100%;background:#0e7a6d"></i></div></div>
+        <div class="side r"><div class="who"><span id="bbHerTxt">48 OF 48 HANDS</span> &middot; HER DEFENDERS</div><div class="bar"><i id="bbHer" style="width:100%;background:#b3341f"></i></div></div>
+      </div>
+      <div id="boardNote">GRAPPLES AWAY &middot; ROUND 1 OF 3</div>
+      <div id="boardLog"></div>
+      <div class="brow">
+        <button class="bbtn" data-bm="0">RUSH THE QUARTERDECK<span class="k">1</span></button>
+        <button class="bbtn" data-bm="1">HOLD THE WAIST<span class="k">2</span></button>
+        <button class="bbtn" data-bm="2">CUT THE RIGGING<span class="k">3</span></button>
+      </div>
+      <div id="boardHint">RUSH BEATS CUT &middot; CUT BEATS HOLD &middot; HOLD BEATS RUSH</div>
+    </div>
+  </div>
+
+  <div id="endOv" class="hidden">
+    <h1 id="endTitle">THE GOLD IS LANDED</h1>
+    <div><span class="esub" id="endSub">Into Banda Neira with 37 of 40 gold bars</span></div>
+    <div id="endCols">
+      <div class="panel manifest">
+        <h3>THE PLUNDER</h3>
+        <div id="manifestRows"></div>
+        <div class="prow" style="margin-top:6px"><b>PLUNDER WORTH</b><span class="dots"></span><b class="red" id="mWorth">1,257</b></div>
+        <div class="prow"><span>COMMISSIONS DONE</span><span class="dots"></span><span id="mComm">11 OF 14</span></div>
+        <div class="prow"><span>BY GUNFIRE / BOARDING</span><span class="dots"></span><span id="mBy">3 / 1</span></div>
+        <p style="font-size:13px;line-height:1.5;margin-top:8px"><b>Gold is ballast:</b> every bar landed is a bar earned, and every prize in the hold was taken under our own flag.</p>
+        <h3 style="margin-top:10px">VOYAGE MISSION</h3>
+        <div id="goalRows" style="font-size:13.5px;line-height:1.65"></div>
+        <h3 style="margin-top:10px">THE FOUR POWERS</h3>
+        <div id="factRows"></div>
+      </div>
+      <div class="panel mid">
+        <h3>VOYAGE LOG &middot; FINAL</h3>
+        <div style="font-size:26px;font-weight:700;color:#b3341f;letter-spacing:.02em">WHAT HAPPENED</div>
+        <canvas id="voyChart" width="470" height="150"></canvas>
+        <div style="font-size:11.5px;letter-spacing:.05em;margin-top:3px"><span class="red">&#8212; SPEED</span> &nbsp;<span class="teal">&#8212; HEEL</span> &middot; EVENTS: SHIP SUNK, TRADING POST, AGROUND, WIND SHIFT, BOARDING</div>
+        <div class="statgrid" id="statGrid"></div>
+        <h3 style="margin-top:10px">SCORE PER LEG</h3>
+        <div class="legbar" id="legBars"></div>
+      </div>
+      <div class="panel">
+        <h3>NOTORIETY <span style="float:right" class="red" id="rankNow">RANK 7 OF 7</span></h3>
+        <div id="rankRows"></div>
+        <div id="gradeBox">
+          <div id="grade">S</div>
+          <div><div style="font-size:12px;letter-spacing:.12em">FINAL SCORE</div><div id="finalScore">30,408</div>
+          <div style="font-size:13px;letter-spacing:.06em" id="featLine">FEATS 9 OF 12</div></div>
+        </div>
+        <div id="newBest">&#9733; NEW BEST &#9733;</div>
+      </div>
+    </div>
+    <div id="endStrip">VOYAGE: DAY 12 &middot; 4 PRIZES &middot; 7 OF 10 PORTS MADE &middot; 11 OF 14 LETTERS DONE &middot; CREW 24/24 &middot; TIME LEFT 3:13</div>
+    <button id="againBtn">SAIL AGAIN &nbsp;[R]</button>
+  </div>
+
+  <div id="prizeOv" class="hidden">
+    <h1>PRIZE TAKEN!</h1>
+    <div><span class="esub" id="prizeSub">THE COMPANY GALLEON STRUCK HER COLOURS</span></div>
+    <div id="prizeCols">
+      <div class="panel manifest">
+        <h3>THE PLUNDER</h3>
+        <div id="prizeManifest"></div>
+        <div class="prow" style="margin-top:6px"><b>PLUNDER WORTH</b><span class="dots"></span><b class="red" id="prizeWorth">1,257</b></div>
+        <div class="prow"><span>COMMISSIONS DONE</span><span class="dots"></span><span id="prizeComm">11 OF 78</span></div>
+        <div class="prow"><span>BY GUNFIRE / BOARDING</span><span class="dots"></span><span id="prizeBy">3 / 1</span></div>
+        <h3 style="margin-top:10px">SCORE PER LEG</h3>
+        <div class="legbar" id="prizeLegs"></div>
+      </div>
+      <div class="panel mid">
+        <h3>THE FOUR POWERS &middot; WHO SMILES ON US NOW</h3>
+        <div id="prizeFactions"></div>
+        <h3 style="margin-top:10px">THE VOYAGE IN NUMBERS</h3>
+        <div class="statgrid" id="prizeStats"></div>
+      </div>
+      <div class="panel">
+        <h3>NOTORIETY <span style="float:right" class="red" id="prizeRankNow">RANK 7 OF 7</span></h3>
+        <div id="prizeRanks"></div>
+        <div id="gradeBox">
+          <div id="grade2" style="font-size:64px;font-weight:700;color:#b3341f;border:4px solid #b3341f;width:86px;height:86px;line-height:80px;text-align:center;transform:rotate(-6deg)">S</div>
+          <div><div style="font-size:12px;letter-spacing:.12em">SCORE OF THE RUN</div><div id="prizeScore" style="font-size:47px;font-weight:700;line-height:1">30,408</div>
+          <div style="font-size:13px;letter-spacing:.06em" id="prizeFeats">FEATS 9 OF 12</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="prizeBtns">
+      <button class="pbtn" data-pz="0">PLUNDER<span class="k">ENTER</span></button>
+      <button class="pbtn" data-pz="1">TAKE HER<span class="k">T</span></button>
+      <button class="pbtn" data-pz="2">SINK HER<span class="k">K</span></button>
+      <button class="pbtn" data-pz="3">CONSORT<span class="k">O</span></button>
+    </div>
+    <div id="prizeStrip">VOYAGE: DAY 14 &middot; 3 PRIZES &middot; 23 OF 64 SQUARES INKED</div>
+  </div>
+
+  <div id="titleScr">
+    <h1>GOLDWAKE</h1>
+    <h2>THE BANDA RUN &middot; BANDA SEA 1667 &middot; IN FULL 3D</h2>
+    <div class="panel" id="titleCard">
+      <p><b>The mission:</b> carry <b>40 bars of gold</b> — cargo and ballast in one — across a 3D sea of <b>28 ports and 144 isles</b> in nine living waters to <b>Banda Neira</b> before the storm closes in. Fight or board the twelve captains and six sea lords who hunt you, answer 78 commissions in order, raise six treasures by their bearings, and climb seven ranks of notoriety.</p>
+      <div class="cols">
+        <div><b>SAIL</b><br>W/S sails &middot; A/D rudder<br>Q/E broadsides &middot; T shot<br>F board &middot; X treasure<br>B bribe 6 gold &middot; G jettison</div>
+        <div><b>THE SEA</b><br>28 ports &middot; 144 isles &middot; 9 waters<br>12 captains &middot; 6 sea lords<br>12 ship classes &middot; 6 shot types<br>78 commissions &middot; 4 officers</div>
+        <div><b>BEWARE</b><br>Every water has a temper:<br>fog, tides, squalls, ash and<br>swell all sail against you.</div>
+      </div>
+    </div>
+    <button id="sailBtn">SET SAIL</button>
+  </div>
+
+  <div id="touch">
+    <div><button data-k="left">&#9664;</button> <button data-k="right">&#9654;</button></div>
+    <div><button data-k="sail">SAIL</button> <button data-k="fire">FIRE</button> <button data-k="board">BRD</button></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= helpers ================= */
+const TAU=Math.PI*2;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const norm=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a;};
+const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");
+function mulberry(seed){let t=seed>>>0;return function(){t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
+let vrng=mulberry(1234567);
+const $=id=>document.getElementById(id);
+
+/* ================= world data (GOLDWAKE v5 content, carried whole) ================= */
+const WORLD={w:3300,h:1950};
+const START={x:260,y:1560}, PORT={x:3000,y:300,r:95};
+const POSTS=[
+  {x:1250,y:1150,name:"AMBALAU",visited:false},
+  {x:2150,y:700,name:"WAIGEO",visited:false}
+];
+const ISLANDS=[
+  {x:620,y:1050,r:120,name:"Pisang",cat:"ISLAND",seed:11},
+  {x:1050,y:620,r:95,name:"Batu Hitam",cat:"ROCK",seed:22},
+  {x:1420,y:1330,r:130,name:"Pulau Ai",cat:"ISLAND",seed:33},
+  {x:1720,y:1080,r:100,name:"Hatta",cat:"ISLAND",seed:44},
+  {x:1980,y:1500,r:110,name:"Pasir Timbul",cat:"SANDBAR",seed:55},
+  {x:2380,y:1150,r:90,name:"Karang Ular",cat:"CORAL REEF",seed:66},
+  {x:2620,y:760,r:105,name:"Batu Pecah",cat:"ROCK",seed:77},
+  {x:1480,y:420,r:85,name:"Pulau Kecil",cat:"ISLET",seed:88},
+  {x:880,y:1620,r:115,name:"Karang Dalam",cat:"CORAL REEF",seed:99},
+  {x:2250,y:290,r:80,name:"Batu Gajah",cat:"ROCK",seed:111},
+  {x:2850,y:1450,r:120,name:"Pulau Run",cat:"ISLAND",seed:122},
+  {x:420,y:480,r:90,name:"Gosong",cat:"SANDBAR",seed:133}
+];
+const GOALS=["Arrive at Banda Neira","Deliver at least 30 gold bars intact","Sink 2 ships","Call at 2 trading posts","No grounding on the reefs","Arrive before the storm"];
+const CARDS=[
+  {t:"NEW GUNS",icon:"\u2726",d:"+1 gun per side. The ship rides heavier.",cost:8,fn:()=>{P.guns=clamp(P.guns+1,0,8);}},
+  {t:"EXTRA SAILS",icon:"\u25B2",d:"+12% speed for the whole voyage.",cost:11,fn:()=>{G.speedBonus+=0.12;}},
+  {t:"PATCH & PUMP",icon:"\u271A",d:"Hull +35%, the hold pumped dry.",cost:10,fn:()=>{P.hull=clamp(P.hull+35,0,100);P.flood=0;}},
+  {t:"COPPER BOTTOM",icon:"\u25C6",d:"+10% speed. Foul water sheds off her hull.",cost:9,fn:()=>{G.speedBonus+=0.10;}},
+  {t:"DOUBLE-SHOT POWDER",icon:"\u2734",d:"Broadsides hit half again as hard.",cost:12,fn:()=>{G.dmgMul+=0.5;}},
+  {t:"EXTRA PUMPS",icon:"\u2699",d:"The pumps clear the hold twice as fast.",cost:8,fn:()=>{G.pumpMul=2;}},
+  {t:"OAK SHEATHING",icon:"\u25A6",d:"Hull +20% and the worst leaks stopped.",cost:9,fn:()=>{P.hull=clamp(P.hull+20,0,100);P.flood=clamp(P.flood-25,0,100);}},
+  {t:"SEASONED GUNNERS",icon:"\u2694",d:"Reloads run a third faster, all voyage.",cost:10,fn:()=>{G.reloadMul*=0.67;}},
+  {t:"THE LONG GLASS",icon:"\u2316",d:"Enemy sails sighted far off on the horizon.",cost:6,fn:()=>{G.sightMul=1.6;}}
+];
+const PORTS=[
+  {name:"AMBON",x:430,y:430,region:0},{name:"BURU ROADS",x:900,y:1560,region:3},{name:"AMBALAU",x:1250,y:1150,region:1},
+  {name:"PULAU AI",x:1450,y:1260,region:1},{name:"HATTA",x:1750,y:1010,region:0},{name:"SERAM",x:2010,y:1430,region:2},
+  {name:"WAIGEO",x:2150,y:700,region:0},{name:"ROZENGAIN",x:2410,y:1080,region:0},{name:"PULAU RUN",x:2830,y:1380,region:2},
+  {name:"ALOR",x:250,y:1150,region:2},{name:"FLORES BAY",x:300,y:750,region:7},{name:"TIMOR ROADS",x:700,y:250,region:8},
+  {name:"WETAR",x:620,y:1750,region:3},{name:"MOA",x:1150,y:1750,region:3},{name:"SAWU",x:1150,y:300,region:8},
+  {name:"MENADO",x:1100,y:900,region:4},{name:"GORONTALO",x:1550,y:750,region:4},{name:"ROTE",x:1650,y:250,region:6},
+  {name:"TANIMBAR",x:1750,y:1750,region:6},{name:"BACAN",x:1950,y:450,region:5},{name:"SUMBA ROADS",x:2050,y:150,region:8},
+  {name:"OBI ROADS",x:2300,y:1450,region:2},{name:"MOROTAI",x:2650,y:250,region:0},{name:"ARU ROADS",x:2650,y:1700,region:7},
+  {name:"HALMAHERA",x:2950,y:700,region:0},{name:"KAI BESAR",x:3050,y:1750,region:8},{name:"TERNATE",x:3100,y:1150,region:1},
+  {name:"BANDA NEIRA",x:3000,y:300,region:4}
+];
+const CAPTAINS=[
+  {name:"Black Tom Renswoude",kind:"voc",ship:"Zeelandia",bounty:900,cls:8},
+  {name:"Siti Rahma the Quiet",kind:"pirate",ship:"Silent Oar",bounty:550,cls:2},
+  {name:"Joris van Alkmaar",kind:"voc",ship:"Alkmaar",bounty:800,cls:7},
+  {name:"Old Mahesa",kind:"pirate",ship:"Grandfather's Debt",bounty:500,cls:1},
+  {name:"Pieter de Vries, the Ledger",kind:"voc",ship:"Ledger of Delft",bounty:1000,cls:9},
+  {name:"Ana Maria da Costa",kind:"pirate",ship:"Widow's Portion",bounty:650,cls:3},
+  {name:"Heer Cornelis Speelman",kind:"voc",ship:"Speelman",bounty:1200,cls:10},
+  {name:"The Raja Laut of Seram",kind:"pirate",ship:"Sea King's Due",bounty:700,cls:4},
+  {name:"Willem Jansz the Younger",kind:"voc",ship:"Jonge Prins",bounty:850,cls:6},
+  {name:"The Widow of Run",kind:"pirate",ship:"Mourning Veil",bounty:750,cls:5},
+  {name:"Kapitan Laut Bara",kind:"pirate",ship:"Ember Throne",bounty:950,cls:4},
+  {name:"Frederik van der Meer",kind:"voc",ship:"Meerlust",bounty:1100,cls:8}
+];
+/* ---- v7 expansion data: ship classes, sea lords, officers, factions, shot types, treasures ---- */
+const SHIPCLASSES=[
+  {name:"PINISI",hull:100,spd:150,pow:6,crew:24,scale:1.00},
+  {name:"PERAHU MAYANG",hull:44,spd:138,pow:4,crew:26,scale:0.82},
+  {name:"KORA-KORA",hull:52,spd:142,pow:5,crew:34,scale:0.88},
+  {name:"GOLEKAN",hull:58,spd:128,pow:5,crew:30,scale:0.90},
+  {name:"PADUWAKANG",hull:66,spd:122,pow:6,crew:36,scale:0.95},
+  {name:"XEBEC",hull:72,spd:136,pow:6,crew:40,scale:0.97},
+  {name:"COMPANY FLUYT",hull:88,spd:104,pow:7,crew:44,scale:1.05},
+  {name:"BRIG",hull:96,spd:118,pow:8,crew:48,scale:1.08},
+  {name:"VOC GALLEY",hull:110,spd:100,pow:9,crew:56,scale:1.12},
+  {name:"JONG",hull:130,spd:92,pow:9,crew:64,scale:1.20},
+  {name:"ROYAL GALLEON",hull:170,spd:84,pow:11,crew:80,scale:1.32},
+  {name:"WAR JONG OF THE SEA LORDS",hull:210,spd:96,pow:12,crew:96,scale:1.42}
+];
+const SEALORDS=[
+  {name:"The Ashen Raja of the Ash Roads",kind:"pirate",ship:"Cinder Throne",bounty:2600,cls:11},
+  {name:"Mother Nila of the Fog",kind:"pirate",ship:"Veiled Deep",bounty:2400,cls:11},
+  {name:"Baron van Rijk, the Company's Hound",kind:"voc",ship:"Iron Ledger",bounty:3000,cls:11},
+  {name:"Old Karang, Who Never Lands",kind:"pirate",ship:"Reefmother",bounty:2200,cls:11},
+  {name:"The Pale Admiral",kind:"voc",ship:"Pale Reckoning",bounty:2800,cls:11},
+  {name:"The Sultan of the Far Reaches",kind:"pirate",ship:"Ninety-Nine Lanterns",bounty:3500,cls:11}
+];
+const OFFICERS=[
+  {role:"MASTER GUNNER",who:"Bara the Powder-Keeper",fx:"RELOADS A SIXTH FASTER"},
+  {role:"SAILING MASTER",who:"Old Sella of Ambon",fx:"+8% SPEED IN ALL WINDS"},
+  {role:"CARPENTER",who:"Mina of the Dry Dock",fx:"PUMPS HALF AGAIN AS FAST"},
+  {role:"SURGEON",who:"Sister Agatha of Ternate",fx:"BOARDING LOSSES HALVED"}
+];
+const FACTIONS=[
+  {name:"THE COMPANY"},{name:"THE FREE PORTS"},{name:"THE SEA BROTHERHOOD"},{name:"THE HARBOUR MASTERS"}
+];
+function factionStanding(v){return v>=40?"FRIENDLY":v>=0?"NEUTRAL":v>=-30?"WARY":"HOSTILE";}
+const SHOTTYPES=[
+  {id:"round",name:"ROUND SHOT",dmg:1.00,rl:1.00,range:285,balls:2,sails:0,crew:0,burn:0,longMul:1.35},
+  {id:"chain",name:"CHAIN SHOT",dmg:0.40,rl:1.00,range:285,balls:2,sails:36,crew:0,burn:0,longMul:1.35},
+  {id:"grape",name:"GRAPE SHOT",dmg:0.22,rl:0.90,range:250,balls:3,sails:0,crew:1.7,burn:0,longMul:1.35},
+  {id:"swivel",name:"SWIVEL GUNS",dmg:0.45,rl:0.45,range:235,balls:3,sails:4,crew:0.5,burn:0,longMul:1.35},
+  {id:"fire",name:"FIRE POTS",dmg:0.55,rl:1.15,range:260,balls:2,sails:6,crew:0.4,burn:6,longMul:1.35},
+  {id:"long",name:"LONG GUNS",dmg:1.15,rl:1.40,range:385,balls:2,sails:0,crew:0,burn:0,longMul:1.60}
+];
+const TREASURES=[
+  {name:"THE TIDORE STRONGBOX",x:1980,y:1560,worth:900},
+  {name:"THE DROWNED PAYCHEST",x:420,y:560,worth:750},
+  {name:"THE PEARL CASKET OF WAIGEO",x:2260,y:640,worth:1100},
+  {name:"THE JESUIT SILVER",x:1050,y:700,worth:800},
+  {name:"THE RAJA'S WAR CHEST",x:2900,y:1520,worth:1300},
+  {name:"THE LOST NUTMEG LEDGER",x:1500,y:350,worth:650}
+];
+/* ---- procedural isles: 132 more, deterministic scatter (total isles 144) ---- */
+{
+  const irng=mulberry(987123);
+  const used=new Set(ISLANDS.map(s2=>s2.name));
+  const PRE=["Aru","Bara","Cina","Damar","Eka","Fani","Gita","Halm","Ira","Jala","Kaba","Lima","Moa","Nila","Obi","Pala","Raja","Sela","Tala","Uma","Weda","Yam","Zeta","Nusa","Piru","Sawa","Tifu","Wama","Lela","Kisu"];
+  const CATS=["ISLAND","ROCK","ISLET","SANDBAR","CORAL REEF"];
+  let guard=0;
+  while(ISLANDS.length<144&&guard++<6000){
+    const x=130+irng()*3040,y=130+irng()*1690,r=28+irng()*36;
+    if(dist(x,y,START.x,START.y)<210||dist(x,y,PORT.x,PORT.y)<210)continue;
+    if(PORTS.some(pp=>dist(x,y,pp.x,pp.y)<185))continue;
+    if(ISLANDS.some(ss=>dist(x,y,ss.x,ss.y)<ss.r+r+12))continue;
+    const cat=CATS[ISLANDS.length%5];
+    let nm="",tr=0;
+    do{nm=PRE[Math.floor(irng()*PRE.length)]+" "+PRE[Math.floor(irng()*PRE.length)];tr++;}while(used.has(nm)&&tr<9);
+    used.add(nm);
+    const pre=cat==="ROCK"?"Batu ":cat==="CORAL REEF"?"Karang ":cat==="SANDBAR"?"Gosong ":"Pulau ";
+    ISLANDS.push({x:x,y:y,r:r,name:pre+nm,cat:cat,seed:1000+ISLANDS.length*37});
+  }
+}
+const GOODS=[
+  {name:"NUTMEG",price:122,col:"#8a5a2b"},{name:"MACE",price:95,col:"#c96a2c"},{name:"CLOVES",price:84,col:"#5d4028"},
+  {name:"GOLD BARS",price:400,col:"#f2a93b"},{name:"SILK",price:68,col:"#7a4a8c"},{name:"PEPPER",price:55,col:"#3f5a34"},
+  {name:"SALT PORK",price:30,col:"#b08a6a"}
+];
+const RANKS=[
+  {name:"DECKHAND",at:0},{name:"RAIDER",at:2000},{name:"CORSAIR",at:5000},{name:"SEA WOLF",at:9000},
+  {name:"DREAD OF THE BANDA SEA",at:14000},{name:"SCOURGE OF THE COMPANY",at:20000},{name:"THE GOLDWAKE",at:26000}
+];
+const REGIONS=[
+  {name:"THE SPICE GROVES",ports:"6 OF 28",sells:"NUTMEG, MACE",buys:"SALT, IRON",tag:"COMPANY LAW"},
+  {name:"THE REEF TEETH",ports:"3 OF 28",sells:"CLOVES",buys:"SILK, PEPPER",tag:"REEFS AND CHANNELS"},
+  {name:"THE OUTER ROADS",ports:"4 OF 28",sells:"PEPPER",buys:"GOLD, SILK",tag:"TRADE WIND AND SWELL"},
+  {name:"THE MONSOON ROAD",ports:"3 OF 28",sells:"SALT PORK",buys:"NUTMEG",tag:"SQUALL LINES"},
+  {name:"THE COMPANY WATER",ports:"3 OF 28",sells:"POWDER, SHOT",buys:"ALL GOODS",tag:"GUN LAW"},
+  {name:"THE INNER SEA",ports:"HOME WATER",sells:"SILK",buys:"CLOVES",tag:"TIDE RACES"},
+  {name:"THE NUTMEG SHALLOWS",ports:"2 OF 28",sells:"NUTMEG",buys:"SALT PORK, PEPPER",tag:"FOG BANKS"},
+  {name:"THE ASH ROADS",ports:"2 OF 28",sells:"CLOVES, PEPPER",buys:"SILK, SALT",tag:"ASH AND EMBERS"},
+  {name:"THE FAR REACHES",ports:"4 OF 28",sells:"SILK, MACE",buys:"NUTMEG, CLOVES",tag:"LONG SWELLS"}
+];
+const COMMISSIONS=[
+  {t:"SINK ONE SHIP",reward:400,test:()=>G.sunk>=1},
+  {t:"CALL AT 2 PORTS OF THE BANDA SEA",reward:300,test:()=>G.portsMade>=2},
+  {t:"MAKE 3 CLEAN TURNS UNDER PRESS",reward:450,test:()=>G.cleanTurns>=3},
+  {t:"TAKE A PRIZE BY BOARDING",reward:800,test:()=>G.boardWins>=1},
+  {t:"CALL AT BOTH TRADING POSTS",reward:500,test:()=>G.postsCalled>=2},
+  {t:"SINK THREE SHIPS",reward:900,test:()=>G.sunk>=3},
+  {t:"LAND 5 TONS OF PLUNDER",reward:600,test:()=>G.cargoTons>=5},
+  {t:"RISE TO CORSAIR IN NOTORIETY",reward:500,test:()=>rankIdx()>=2},
+  {t:"SINK A CAPTAIN'S SHIP",reward:1000,test:()=>G.captainsTaken>=1},
+  {t:"MAKE 6 PORTS",reward:700,test:()=>G.portsMade>=6},
+  {t:"SAIL 12 SEA-MILES ON THE RUN",reward:550,test:()=>G.dist>=12},
+  {t:"WIN TWO BOARDING ACTIONS",reward:900,test:()=>G.boardWins>=2},
+  {t:"SINK FIVE SHIPS",reward:1200,test:()=>G.sunk>=5},
+  {t:"DELIVER THE GOLD TO BANDA NEIRA",reward:1500,test:()=>G.win}
+];
+const FEATS=[
+  {id:"blood",g:"\u2605",t:"FIRST BLOOD",test:()=>G.sunk>=1},
+  {id:"prize",g:"\u2693",t:"PRIZE CREW",test:()=>G.boardWins>=1},
+  {id:"board2",g:"\u2694",t:"BOARDING MASTER",test:()=>G.boardWins>=2},
+  {id:"sharp",g:"\u25C6",t:"SHARPSHOOTER",test:()=>G.hits>=10},
+  {id:"dead",g:"\u2316",t:"DEAD AIM",test:()=>G.longest>=320},
+  {id:"turn",g:"\u27A4",t:"CLEAN SHEETS",test:()=>G.cleanTurns>=5},
+  {id:"ports",g:"\u2691",t:"PORT MASTER",test:()=>G.portsMade>=6},
+  {id:"laden",g:"\u25A0",t:"DEEP LADEN",test:()=>G.cargoTons>=8},
+  {id:"dread",g:"\u265B",t:"CAPTAIN HUNTER",test:()=>G.captainsTaken>=2},
+  {id:"untouch",g:"\u2600",t:"UNTOUCHED",test:()=>G.sunk>=2&&P.hull>=90},
+  {id:"rail",g:"\u2726",t:"ON THE RAIL",test:()=>G.maxMult>=8},
+  {id:"gilded",g:"\u25B2",t:"GILDED WAKE",test:()=>G.sunk>=1&&P.gold>40}
+];
+/* ---- procedural commissions: 64 parameterized orders after the 14 letters (total 78) ---- */
+{
+  const TPL=[
+    (l)=>({t:"SINK "+(1+l)+" SHIPS",test:()=>G.sunk>=1+l}),
+    (l)=>({t:"MAKE "+(2+l)+" PORTS OF THE BANDA SEA",test:()=>G.portsMade>=2+l}),
+    (l)=>({t:"LAND "+(3+2*l)+" TONS OF PLUNDER",test:()=>G.cargoTons>=3+2*l}),
+    (l)=>({t:"WIN "+(1+Math.ceil(l/2))+" BOARDING ACTIONS",test:()=>G.boardWins>=1+Math.ceil(l/2)}),
+    (l)=>({t:"SAIL "+(6+4*l)+" SEA-MILES ON THE RUN",test:()=>G.dist>=6+4*l}),
+    (l)=>({t:"TAKE "+(1+Math.floor(l/2))+" CAPTAINS",test:()=>G.captainsTaken>=1+Math.floor(l/2)}),
+    (l)=>({t:"FIRE "+(8+6*l)+" BROADSIDES",test:()=>G.shots>=8+6*l}),
+    (l)=>({t:"LAND A SHOT PAST "+(260+30*l)+" YARDS",test:()=>G.longest>=260+30*l})
+  ];
+  for(let i=0;i<64;i++){
+    const c=TPL[i%8](Math.floor(i/8)+1);
+    COMMISSIONS.push({t:c.t,reward:350+40*i,test:c.test,proc:true});
+  }
+  COMMISSIONS.forEach((c,i)=>{c.days=(i<14?5+(i%3):6+(i%4));});
+}
+function rankIdx(){let r=0;RANKS.forEach((k,i)=>{if(G.score>=k.at)r=i;});return r;}
+function plunderWorth(){let w=0;GOODS.forEach(g=>{w+=(G.cargo[g.name]||0)*g.price;});return w;}
+function takeCargo(tons){
+  for(let i=0;i<tons;i++){const pool=GOODS.filter(g2=>g2.name!=="GOLD BARS");const g=pool[Math.floor(vrng()*pool.length)];G.cargo[g.name]=(G.cargo[g.name]||0)+1;G.cargoTons++;}
+}
+const COMPASS=["NORTH","NORTH-EAST","EAST","SOUTH-EAST","SOUTH","SOUTH-WEST","WEST","NORTH-WEST"];
+const bearingOf=a=>(((a+Math.PI/2)%TAU)+TAU)%TAU;
+const compassOf=a=>COMPASS[Math.round(bearingOf(a)/(Math.PI/4))%8];
+const compassShort=a=>["N","NE","E","SE","S","SW","W","NW"][Math.round(bearingOf(a)/(Math.PI/4))%8];
+
+/* ================= state ================= */
+let G,P,wind,enemies=[],balls=[],parts=[],keys={},toastT=0,radioT=0,shake=0,shotMode=false,started=false;
+let best=0; try{best=+localStorage.getItem("goldwake-best")||0;}catch(e){}
+function storeBest(){try{localStorage.setItem("goldwake-best",""+Math.round(G.best));}catch(e){}
+}
+let AC=null;
+function sfx(f,d,type,vol){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f*.3),t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d);}catch(e){}}
+
+function newGame(){
+  G={t:0,storm:330,score:0,over:false,win:false,cardsOpen:false,postIdx:-1,
+     sunk:0,grounded:0,cleanTurns:0,postsCalled:0,speedBonus:0,legScores:[0,0,0],lastTack:0,
+     spawned:0,spawnT:6,best:best,enemySeen:false,hist:[],events:[],histT:0,
+     dmgMul:1,pumpMul:1,reloadMul:1,sightMul:1,cargo:{},cargoTons:0,shots:0,hits:0,longest:0,
+     boardWins:0,captainsTaken:0,commIdx:0,commDone:0,feats:{},portsMade:0,dist:0,maxMult:1,
+     boarding:null,cardSet:[0,1,2],jettisonT:0,finalScore:0,legBase:0,
+     shotIdx:0,fact:[0,25,10,15],officers:[],surgeon:false,inked:new Set(),
+     treasures:TREASURES.map(t=>({name:t.name,x:t.x,y:t.y,worth:t.worth,got:false})),treasuresFound:0,
+     commStartDay:1,regionTag:"",regionIdx:5,fogBoost:0,gust:1,enemyRlMul:1,
+     pendingPrize:null,prizeOpen:false,consort:null,galleon:null,galleonT:20,wakeT:0,treasureNear:null};
+  P={x:START.x,y:START.y,h:-0.9,spd:0,sail:0.8,heel:0,hull:100,flood:0,gold:40,guns:3,sailsHp:100,
+     crew:{sails:10,guns:8,pumps:6},rl:{port:0,stbd:0},flashP:0,flashS:0,stuck:0,warm:0};
+  wind={dir:0.35,spd:12,next:16};
+  enemies=[];balls=[];parts=[];
+  spawnGalleon();
+  POSTS.forEach(p=>p.visited=false);
+  PORTS.forEach(p=>p.made=false);
+  toastT=0;radioT=0;shake=0;
+}
+function loadFactor(){return (P.gold+P.guns*2*3)/60;}
+function leg(){return G.postsCalled>=2?3:G.postsCalled+1;}
+function windFactor(){const rel=Math.abs(norm(P.h-wind.dir));return rel<0.42?0.06:0.30+0.70*(0.5+0.5*Math.cos(rel));}
+function multNow(){const a=Math.abs(P.heel);return a<0.25?1:a<0.5?2:a<0.72?4:8;}
+function reloadTime(){return clamp(5.2*8/Math.max(1,P.crew.guns)*G.reloadMul,1.2,9);}
+function goalsState(){return [G.win,P.gold>=30,G.sunk>=2,G.postsCalled>=2,G.grounded===0,G.win];}
+function dayBells(){return {day:1+Math.floor(G.t/60),bells:1+Math.floor((G.t%60)/7.5)};}
+function curRegion(){
+  let bi=5,bd=1e12;PORTS.forEach(p=>{const d=dist(P.x,P.y,p.x,p.y);if(d<bd){bd=d;bi=p.region;}});
+  if(dist(P.x,P.y,START.x,START.y)<260)return REGIONS[5];
+  return REGIONS[bi];
+}
+</script>
+<script>
+/* ================= WebGL engine (hand-written, no libraries) ================= */
+const cv=$("gl"), gl=cv.getContext("webgl",{antialias:true});
+if(!gl){document.body.innerHTML="<p style='color:#fff;padding:40px'>WebGL is not available in this browser.</p>";throw new Error("no webgl");}
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,`
+attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol;
+uniform mat4 uMVP; uniform mat4 uModel; uniform float uTime; uniform float uWave;
+varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
+void main(){
+  vec4 wp=uModel*vec4(aPos,1.0);
+  if(uWave>0.0){ wp.y += (sin(wp.x*0.045+uTime*1.25)+cos(wp.z*0.058+uTime*0.85))*uWave; }
+  vWp=wp.xyz; vNor=mat3(uModel)*aNor; vCol=aCol;
+  gl_Position=uMVP*vec4(aPos,1.0);
+}`));
+gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`
+precision mediump float;
+uniform vec3 uSun; uniform vec3 uFogCol; uniform float uFogDen; uniform vec3 uCam; uniform float uAlpha;
+varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
+void main(){
+  vec3 N=normalize(vNor);
+  float dif=max(dot(N,uSun),0.0);
+  float hemi=0.5+0.5*N.y;
+  vec3 col=vCol*(0.34+0.30*hemi+0.58*dif);
+  vec3 V=normalize(uCam-vWp);
+  float fres=pow(1.0-max(dot(N,V),0.0),3.0);
+  col+=fres*0.10*vec3(1.0,0.9,0.7);
+  float d=length(vWp-uCam);
+  float f=1.0-exp(-uFogDen*uFogDen*d*d);
+  col=mix(col,uFogCol,clamp(f,0.0,1.0));
+  gl_FragColor=vec4(col,uAlpha);
+}`));
+gl.linkProgram(prog); gl.useProgram(prog);
+const A={pos:gl.getAttribLocation(prog,"aPos"),nor:gl.getAttribLocation(prog,"aNor"),col:gl.getAttribLocation(prog,"aCol")};
+const U={mvp:gl.getUniformLocation(prog,"uMVP"),model:gl.getUniformLocation(prog,"uModel"),time:gl.getUniformLocation(prog,"uTime"),
+  wave:gl.getUniformLocation(prog,"uWave"),sun:gl.getUniformLocation(prog,"uSun"),fogCol:gl.getUniformLocation(prog,"uFogCol"),
+  fogDen:gl.getUniformLocation(prog,"uFogDen"),cam:gl.getUniformLocation(prog,"uCam"),alpha:gl.getUniformLocation(prog,"uAlpha")};
+gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+gl.uniform3f(U.sun,-0.42,0.66,0.34);
+gl.uniform3f(U.fogCol,0.62,0.72,0.70);
+gl.uniform1f(U.fogDen,0.00042);
+
+/* ---- tiny mat4 kit (column major) ---- */
+function mIdent(){return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];}
+function mMul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+function mTrans(x,y,z){const m=mIdent();m[12]=x;m[13]=y;m[14]=z;return m;}
+function mRotY(a){const c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1];}
+function mRotX(a){const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];}
+function mRotZ(a){const c=Math.cos(a),s=Math.sin(a);return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1];}
+function mScale(x,y,z){return [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1];}
+function mPersp(fov,asp,n,f){const t=1/Math.tan(fov/2),d=1/(n-f);return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*d,-1, 0,0,2*f*n*d,0];}
+function mLook(eye,ctr,up){
+  let zx=eye[0]-ctr[0],zy=eye[1]-ctr[1],zz=eye[2]-ctr[2];let l=Math.hypot(zx,zy,zz);zx/=l;zy/=l;zz/=l;
+  let xx=up[1]*zz-up[2]*zy,xy=up[2]*zx-up[0]*zz,xz=up[0]*zy-up[1]*zx;l=Math.hypot(xx,xy,xz)||1;xx/=l;xy/=l;xz/=l;
+  const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+  return [xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*eye[0]+xy*eye[1]+xz*eye[2]),-(yx*eye[0]+yy*eye[1]+yz*eye[2]),-(zx*eye[0]+zy*eye[1]+zz*eye[2]),1];
+}
+function xPt(m,x,y,z){return [m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14]];}
+
+/* ---- mesh builder: flat-shaded triangles ---- */
+function MB(){return {d:[],
+  tri(m,p1,p2,p3,col){
+    const a=xPt(m,p1[0],p1[1],p1[2]),b=xPt(m,p2[0],p2[1],p2[2]),c=xPt(m,p3[0],p3[1],p3[2]);
+    let ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    for(const p of [a,b,c])this.d.push(p[0],p[1],p[2],nx,ny,nz,col[0],col[1],col[2]);
+  },
+  quad(m,p1,p2,p3,p4,col){this.tri(m,p1,p2,p3,col);this.tri(m,p1,p3,p4,col);},
+  box(m,cx,cy,cz,sx,sy,sz,col){
+    const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+    this.quad(m,[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],col);
+    this.quad(m,[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[x0,y0,z0],col);
+    this.quad(m,[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],col);
+    this.quad(m,[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[x0,y0,z0],col);
+    this.quad(m,[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],col);
+    this.quad(m,[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],[x1,y0,z1],col);
+  },
+  cyl(m,cx,cy,cz,rT,rB,h,seg,col,capTop=true){
+    for(let i=0;i<seg;i++){const a1=i/seg*TAU,a2=(i+1)/seg*TAU;
+      const p=(r,a,y)=>[cx+Math.cos(a)*r,y,cz+Math.sin(a)*r];
+      this.quad(m,p(rB,a1,cy-h/2),p(rB,a2,cy-h/2),p(rT,a2,cy+h/2),p(rT,a1,cy+h/2),col);
+      if(capTop)this.tri(m,[cx,cy+h/2,cz],p(rT,a1,cy+h/2),p(rT,a2,cy+h/2),col);
+    }
+  },
+  sph(m,cx,cy,cz,r,col,seg=7,rings=5){
+    for(let j=0;j<rings;j++){const ph1=j/rings*Math.PI,ph2=(j+1)/rings*Math.PI;
+      for(let i=0;i<seg;i++){const th1=i/seg*TAU,th2=(i+1)/seg*TAU;
+        const P=(ph,th)=>[cx+r*Math.sin(ph)*Math.cos(th),cy+r*Math.cos(ph),cz+r*Math.sin(ph)*Math.sin(th)];
+        this.quad(m,P(ph1,th1),P(ph1,th2),P(ph2,th2),P(ph2,th1),col);
+      }
+    }
+  },
+  plane(m,w,h,bend,col,seg=5){
+    for(let i=0;i<seg;i++)for(let j=0;j<2;j++){
+      const u1=i/seg,u2=(i+1)/seg,v1=j/2,v2=(j+1)/2;
+      const P=(u,v)=>[(u-0.5)*w,(v-0.5)*h,bend*Math.sin(u*Math.PI)];
+      this.quad(m,P(u1,v1),P(u2,v1),P(u2,v2),P(u1,v2),col);
+    }
+  },
+  build(){
+    const arr=new Float32Array(this.d),buf=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);
+    return {buf,n:this.d.length/9};
+  }
+};}
+function drawMesh(mesh,model,view,proj,wave,alpha){
+  gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);
+  gl.enableVertexAttribArray(A.pos);gl.enableVertexAttribArray(A.nor);gl.enableVertexAttribArray(A.col);
+  gl.vertexAttribPointer(A.pos,3,gl.FLOAT,false,36,0);
+  gl.vertexAttribPointer(A.nor,3,gl.FLOAT,false,36,12);
+  gl.vertexAttribPointer(A.col,3,gl.FLOAT,false,36,24);
+  gl.uniformMatrix4fv(U.model,false,model);
+  gl.uniformMatrix4fv(U.mvp,false,mMul(proj,mMul(view,model)));
+  gl.uniform1f(U.wave,wave||0);gl.uniform1f(U.alpha,alpha===undefined?1:alpha);
+  gl.drawArrays(gl.TRIANGLES,0,mesh.n);
+}
+const C=h=>{const n=parseInt(h.slice(1),16);return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];};
+const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+
+/* ---- the sea ---- */
+function buildSea(){
+  const b=MB(),r=mulberry(42),I=mIdent();
+  const x0=-350,z0=-350,x1=3650,z1=2300,sx=62,sz=62;
+  const nx=Math.floor((x1-x0)/sx),nz=Math.floor((z1-z0)/sz);
+  const base=C("#0e617a"),deep=C("#0a4a63"),lite=C("#177e96");
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    const xa=x0+i*sx,xb=xa+sx,za=z0+j*sz,zb=za+sz;
+    const col=mixc(deep,base,r());const c2=mixc(col,lite,r()*0.5);
+    b.quad(I,[xa,0,za],[xb,0,za],[xb,0,zb],[xa,0,zb],(i+j)%2?col:c2);
+  }
+  return b.build();
+}
+/* ---- sky band + sun ---- */
+function buildSky(){
+  const b=MB(),I=mIdent(),seg=28;
+  const top=C("#2e7ea6"),mid=C("#79b5bd"),low=C("#f2b25c"),bot=C("#e88f4a");
+  for(let i=0;i<seg;i++){const a1=i/seg*TAU,a2=(i+1)/seg*TAU,R=8200;
+    const P=(a,y)=>[Math.cos(a)*R,y,Math.sin(a)*R];
+    b.quad(I,P(a1,-700),P(a2,-700),P(a2,300),P(a1,300),bot);
+    b.quad(I,P(a1,300),P(a2,300),P(a2,1500),P(a1,1500),low);
+    b.quad(I,P(a1,1500),P(a2,1500),P(a2,3200),P(a1,3200),mid);
+    b.quad(I,P(a1,3200),P(a2,3200),P(a2,6000),P(a1,6000),top);
+  }
+  return b.build();
+}
+/* ---- islands & ports ---- */
+function islandProfile(cat){
+  if(cat==="SANDBAR")return {h:2.4,jag:0.06,cone:0.9};
+  if(cat==="CORAL REEF")return {h:2.0,jag:0.3,cone:0.8};
+  if(cat==="ROCK")return {h:0.36,jag:0.34,cone:1.0};
+  if(cat==="ISLET")return {h:0.30,jag:0.16,cone:1.0};
+  return {h:0.55,jag:0.18,cone:1.0};
+}
+function buildIslandMesh(isl){
+  const b=MB(),I=mIdent(),r=mulberry(isl.seed*7919+13),prof=islandProfile(isl.cat);
+  const R=isl.r,H=isl.r*prof.h,NS=14,NR=6;
+  const sand=C("#d9b878"),grn=C("#4d7d3a"),grn2=C("#63904a"),rock=C("#7a7268"),dark=C("#5d564c");
+  const ringR=[],ringY=[];
+  for(let k=0;k<=NR;k++){
+    const f=k/NR;ringR.push(R*Math.pow(f,prof.cone)*1.02);
+    ringY.push(H*Math.pow(1-f,1.45));
+  }
+  const jitter=[];for(let i=0;i<NS;i++)jitter.push(0.85+r()*0.3);
+  const pt=(k,i)=>{
+    const a=i/NS*TAU,f=k/NR;
+    const rr=ringR[k]*jitter[i]*(1+ (r()-0.5)*prof.jag*0.4);
+    let y=ringY[k]+(k>0&&k<NR?(r()-0.5)*prof.jag*H*0.35:0);
+    if(k===0)y=H*(isl.cat==="ISLAND"?0.74:1.0);
+    return [isl.x+Math.cos(a)*rr,Math.max(y,-1.5),isl.y+Math.sin(a)*rr];
+  };
+  for(let k=0;k<NR;k++)for(let i=0;i<NS;i++){
+    const i2=(i+1)%NS,f=k/NR;
+    const col=f<0.30?sand:(f<0.72?( (i+k)%2?grn:grn2 ):rock);
+    b.quad(I,pt(k,i),pt(k,i2),pt(k+1,i2),pt(k+1,i),col);
+  }
+  const topC=[isl.x,H*(isl.cat==="ISLAND"?0.74:1.0),isl.y];
+  for(let i=0;i<NS;i++){const i2=(i+1)%NS;b.tri(I,topC,pt(NR-1,i),pt(NR-1,i2),isl.cat==="ISLAND"?dark:rock);}
+  b.cyl(I,isl.x,-0.6,isl.y,R*1.14,R*1.26,2.6,18,sand,false);
+  if(isl.cat==="ISLAND"||isl.cat==="ISLET"){
+    const nt=6+Math.floor(r()*4);
+    for(let t=0;t<nt;t++){
+      const a=r()*TAU,rr=R*(0.3+r()*0.4),tx=isl.x+Math.cos(a)*rr,tz=isl.y+Math.sin(a)*rr;
+      const ty=H*Math.pow(1-rr/R,1.45)*0.92;
+      b.cyl(I,tx,ty+4,tz,0.9,1.2,9,5,C("#6d4c2f"));
+      b.cyl(I,tx,ty+11,tz,0.2,7.5,5,6,C("#3f7031"));
+    }
+  }
+  if(isl.cat==="CORAL REEF"){for(let t=0;t<6;t++){const a=r()*TAU,rr=R*(0.3+r()*0.6);b.cyl(I,isl.x+Math.cos(a)*rr,0.5,isl.y+Math.sin(a)*rr,1,4+r()*4,3,5,C("#0d5a66"));}}
+  return b.build();
+}
+function buildPortMesh(p,isPost,isFinal){
+  const b=MB(),I=mIdent(),r=mulberry(p.x*3+p.y);
+  const sand=C("#d9b878"),grn=C("#55853f"),wall=C("#f1e3c0"),roof=C("#b3552e"),wood=C("#7a5230"),dk=C("#8a6238");
+  // islet
+  b.cyl(I,p.x,1.5,p.y,88,104,9,16,sand,false);
+  b.cyl(I,p.x,6.5,p.y,66,88,4,16,grn,false);
+  b.cyl(I,p.x,8,p.y,0.5,66,3,16,grn,false);
+  // dock toward the world centre
+  const dirA=Math.atan2(975-p.y,1650-p.x);
+  const dx=Math.cos(dirA),dz=Math.sin(dirA);
+  for(let s=0;s<3;s++){
+    const cxp=p.x+dx*(70+s*16),czp=p.y+dz*(70+s*16);
+    b.box(I,cxp,2.2,czp,15,1.6,9,dk);
+    b.box(I,cxp-dz*4,0.5,czp+dx*4,1.6,4.5,1.6,wood);
+    b.box(I,cxp+dz*4,0.5,czp-dx*4,1.6,4.5,1.6,wood);
+  }
+  // houses
+  const nh=isFinal?6:(isPost?3:4);
+  for(let i=0;i<nh;i++){
+    const a=r()*TAU,rr=16+r()*38,hx=p.x+Math.cos(a)*rr,hz=p.y+Math.sin(a)*rr;
+    const w=11+r()*7,hh=7+r()*4;
+    b.box(I,hx,8+hh/2,hz,w,hh,w*0.8,wall);
+    const rm=mMul(mTrans(hx,8+hh+2.6,hz),mRotY(Math.PI/4));
+    b.cyl(rm,0,0,0,0.01,w*0.78,5.2,4,roof);
+    b.box(I,hx,8+1.6,hz,3,3.4,0.7,C("#4a3421"));
+  }
+  b.box(I,p.x+dx*64,10,p.y+dz*64,1.8,15,1.8,wood);
+  const cm2=mMul(mTrans(p.x+dx*57,17,p.y+dz*57),mRotY(dirA));
+  b.box(cm2,0,0,0,17,1.4,1.4,wood);
+  for(let bI=0;bI<3;bI++)b.cyl(I,p.x+14+bI*4,9.5,p.y-12,1.5,1.5,3.2,6,dk);
+  if(isFinal){ // the fort of Banda Neira
+    b.cyl(I,p.x+42,20,p.y+30,4.2,6.2,26,8,wall);
+    b.cyl(I,p.x+42,26,p.y+30,4.4,4.4,4,8,C("#b3341f"));
+    b.cyl(I,p.x+42,34.5,p.y+30,2.6,3.4,4,6,dk);
+    b.sph(I,p.x+42,37.5,p.y+30,1.9,C("#ffd76a"),6,5);
+    b.box(I,p.x-30,13,p.y-24,26,10,20,C("#9a8f7a"));
+    b.box(I,p.x-30,19.5,p.y-24,28,3,22,C("#7a7268"));
+    b.cyl(I,p.x-30,24,p.y-24,0.8,0.8,9,6,wood);
+    const fm=mMul(mTrans(p.x-26,26,p.y-24),mRotY(0.4));
+    b.plane(fm,9,6,1.2,C("#b3341f"),3);
+  }
+  // flag pole
+  b.cyl(I,p.x+8,15,p.y+6,0.5,0.5,15,5,wood);
+  const fm2=mMul(mTrans(p.x+12.5,20.5,p.y+6),mRotY(dirA+Math.PI/2));
+  b.plane(fm2,9,5.5,1.4,C("#0e7a6d"),3);
+  return b.build();
+}
+/* ---- ships ---- */
+function buildShipMesh(hullCol,sailCol,accentCol){
+  const b=MB(),I=mIdent();
+  const hull=C(hullCol),sail=C(sailCol),acc=C(accentCol),wood=C("#5d4028"),dark=C("#2e2118"),gold=C("#f2a93b"),cream=C("#f7ead0");
+  // hull from cross-sections: [x, halfWidth, topY, botY]
+  const S=[[-34,10.5,11,3.5],[-20,14.5,9.5,0.5],[8,15.5,9.5,0],[26,10,10,2.5],[35,1.2,11.5,6.5]];
+  for(let s=0;s<S.length-1;s++){
+    const A=S[s],B=S[s+1];
+    b.quad(I,[A[0],A[2],-A[1]],[B[0],B[2],-B[1]],[B[0],B[3],-B[1]],[A[0],A[3],-A[1]],hull); // port side
+    b.quad(I,[A[0],A[3],A[1]],[B[0],B[3],B[1]],[B[0],B[2],B[1]],[A[0],A[2],A[1]],hull);   // stbd side
+    b.quad(I,[A[0],A[2],-A[1]],[A[0],A[2],A[1]],[B[0],B[2],B[1]],[B[0],B[2],-B[1]],dark); // deck
+    b.quad(I,[A[0],A[3],-A[1]],[B[0],B[3],-B[1]],[B[0],B[3],B[1]],[A[0],A[3],A[1]],hull); // bottom
+    b.quad(I,[A[0],A[2]-1.6,-A[1]-0.15],[B[0],B[2]-1.6,-B[1]-0.15],[B[0],B[2]-3.1,-B[1]-0.15],[A[0],A[2]-3.1,-A[1]-0.15],gold); // stripe P
+    b.quad(I,[A[0],A[2]-3.1,A[1]+0.15],[B[0],B[2]-3.1,B[1]+0.15],[B[0],B[2]-1.6,B[1]+0.15],[A[0],A[2]-1.6,A[1]+0.15],gold);   // stripe S
+  }
+  b.box(I,-30,13.5,0,13,5.5,11,dark);            // stern castle
+  b.box(I,-30,17,0,10,1.6,8,gold);
+  for(let wI=0;wI<3;wI++)b.box(I,-33+wI*3.4,13.8,-5.7,1.8,2.2,0.4,C("#ffd76a"));
+  for(let wI=0;wI<3;wI++)b.box(I,-33+wI*3.4,13.8,5.7,1.8,2.2,0.4,C("#ffd76a"));
+  // bowsprit
+  const bm=mMul(mTrans(38,13.5,0),mRotZ(-0.32));
+  b.cyl(bm,0,0,0,0.55,0.8,17,5,wood);
+  // masts, yards, sails
+  function mast(x,h,sw){
+    b.cyl(I,x,h/2+9,0,0.7,1.1,h,6,wood);
+    const y1=9+h*0.52,y2=9+h*0.94;
+    b.cyl(mMul(mTrans(x,y1,0),mRotX(Math.PI/2)),0,0,0,0.45,0.45,sw*1.7,5,wood);
+    b.cyl(mMul(mTrans(x,y2,0),mRotX(Math.PI/2)),0,0,0,0.4,0.4,sw*1.34,5,wood);
+    const s1=mMul(mTrans(x+0.6,(y1+y2)/2,0),mRotY(Math.PI/2));
+    b.plane(s1,sw*1.6,y2-y1-2,2.6,sail,5);
+    const s2=mMul(mTrans(x+0.6,9+h+3.4,0),mRotY(Math.PI/2));
+    b.plane(s2,sw*1.26,9+h*0.30-(9+h*0.94)-1,2.0,sail,5);
+    // lateen yard, pinisi style: long diagonal spar + triangular sail aft of the mast
+    const lm=mMul(mMul(mTrans(x,9+h*0.55,0),mRotZ(0.62)),mRotY(0));
+    b.cyl(lm,0,0,0,0.4,0.4,sw*2.2,5,wood);
+    const t1=[x+1,9+h*0.97,0],t2=[x+1,10.5,0],t3=[x-sw*1.55,9+h*0.30,0];
+    b.tri(I,t1,t2,t3,sail);b.tri(I,t2,t1,t3,sail);
+  }
+  mast(9,47,17); mast(-15,37,13.5);
+  // jib: bowsprit tip to fore mast top
+  b.tri(I,[44,19,0],[-15,44,0],[-15,10,0],sail);b.tri(I,[-15,44,0],[44,19,0],[-15,10,0],sail);
+  // flag at main top
+  const fm=mMul(mTrans(12.5,9+47+2.5,0),mRotY(0.3));
+  b.plane(fm,8,4.6,1.3,acc,3);
+  // crew dots along the deck
+  const r=mulberry(7);
+  for(let i=0;i<16;i++){const cx=-26+r()*52;b.sph(I,cx,11.6,(r()-0.5)*9,1.15,i%3?cream:acc,5,4);}
+  // gunports
+  for(let gI=0;gI<4;gI++){b.box(I,-14+gI*11,6.4,-15.6,3.4,2.6,0.5,dark);b.box(I,-14+gI*11,6.4,15.6,3.4,2.6,0.5,dark);}
+  // v7 detail: rigging, stern lantern, figurehead, deck cargo, rails, stern-castle crew
+  function rig(x1,y1,x2,y2){const len=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);
+    const m=mMul(mTrans((x1+x2)/2,(y1+y2)/2,0),mRotZ(a-Math.PI/2));b.cyl(m,0,0,0,0.13,0.13,len,3,dark);}
+  rig(9,56,44,20);rig(9,56,-34,17);rig(-15,46,44,20);rig(-15,46,-34,17);rig(9,56,-15,46);rig(9,40,-15,34);
+  b.box(I,-36.5,15.5,0,1.2,3.4,1.2,dark);b.sph(I,-36.5,17.8,0,1.5,gold,6,5);
+  const fhm=mMul(mTrans(36.5,11.5,0),mRotZ(1.15));b.cyl(fhm,0,0,0,0.05,1.7,6.5,5,gold);
+  for(let bI=0;bI<3;bI++)b.cyl(I,-8+bI*3.4,11.8,-6.5,1.5,1.5,3.2,6,wood);
+  b.box(I,14,11.6,6.5,4.4,3,4.4,wood);b.box(I,14,14.4,6.5,3.4,2.4,3.4,C("#8a6238"));
+  for(let rI=0;rI<10;rI++){b.box(I,-27+rI*6.4,11.4,-10.6,0.55,2.2,0.55,dark);b.box(I,-27+rI*6.4,11.4,10.6,0.55,2.2,0.55,dark);}
+  b.box(I,1.5,12.6,-10.6,62,0.55,0.55,dark);b.box(I,1.5,12.6,10.6,62,0.55,0.55,dark);
+  for(let i=0;i<5;i++){const cx=-24+r()*20;b.sph(I,cx,17.2,(r()-0.5)*6,1.15,i%2?cream:acc,5,4);}
+  return b.build();
+}
+const ballMesh=(()=>{const b=MB();b.sph(mIdent(),0,0,0,2.1,C("#1c1a17"),6,5);return b.build();})();
+function buildCrewRow(colHex){const b=MB(),I=mIdent(),acc=C(colHex),cream=C("#f7ead0"),skin=C("#c89878");
+  for(let i=0;i<14;i++){const x=-26+i*4;b.box(I,x,1.8,0,1.7,3.6,1.1,i%3?acc:cream);b.sph(I,x,4.4,0,0.95,skin,5,4);b.box(I,x,3.4,0,2.6,0.5,0.5,C("#8a6238"));}
+  return b.build();}
+const crewRowOur=buildCrewRow("#0e7a6d"), crewRowHer=buildCrewRow("#b3341f"), crewRowPir=buildCrewRow("#3a3f4a");
+const gullBody=(()=>{const b=MB();b.box(mIdent(),0,0,0,3.2,0.7,0.9,C("#f4f6f2"));b.tri(mIdent(),[1.6,0,0],[3.4,0.2,0],[1.6,0.7,0],C("#e8b13a"));return b.build();})();
+const gullWingL=(()=>{const b=MB();b.box(mIdent(),0,0,-2.6,1.6,0.18,5.4,C("#eef2ee"));return b.build();})();
+const gullWingR=(()=>{const b=MB();b.box(mIdent(),0,0,2.6,1.6,0.18,5.4,C("#eef2ee"));return b.build();})();
+const puffMesh=(()=>{const b=MB();b.sph(mIdent(),0,0,0,1,C("#e9e2d2"),7,5);return b.build();})();
+const seaMesh=buildSea(), skyMesh=buildSky();
+const islandMeshes=ISLANDS.map(buildIslandMesh);
+const portMeshes=PORTS.map((p,i)=>buildPortMesh(p,POSTS.some(q=>q.name===p.name),i===PORTS.length-1));
+const shipPlayer=buildShipMesh("#6d4525","#f7ead0","#0e7a6d");
+const shipVOC=buildShipMesh("#2b3a67","#f2e7c8","#b3341f");
+const shipPirate=buildShipMesh("#7a2d1d","#e8d9b0","#17121c");
+</script>
+<script>
+/* ================= effects & combat ================= */
+function factionAdj(i,d){G.fact[i]=clamp(G.fact[i]+d,-100,100);}
+function rollPeriod(){return G.regionTag==="LONG SWELLS"?9.5:7;}
+function rollPhase(){const per=rollPeriod();return ((G.t%per)+per)%per/per;}
+function rollMul(){const ph=rollPhase();return (ph>=0.06&&ph<=0.44)?1.25:1;}
+function sinkEnemy(e){
+  e.dead=true;e.sinkT=0;G.sunk++;G.events.push({t:G.t,k:"sunk"});
+  const pts=500*multNow();G.score+=pts;G.legScores[leg()-1]+=pts;
+  puff(e.x,10,e.y,"#fff0c0",20,3.4,20,16,1.1);
+  floatTxt(e.x,34,e.y,"SUNK +"+pts,"#f2a93b",true);
+  P.gold+=2;takeCargo(2+Math.floor(vrng()*3));
+  if(e.galleonFlag){
+    G.score+=2500;takeCargo(6);P.gold+=4;G.galleon=null;G.galleonT=120;
+    floatTxt(e.x,52,e.y,"THE GOLDEN GALLEON IS OURS +2,500","#ffd76a",true);
+    radio("The Golden Galleon of Tidore is taken, Captain! Her hold is a king's ransom.");
+  }else if(e.captain){
+    G.captainsTaken++;G.score+=e.bounty;
+    floatTxt(e.x,48,e.y,"CAPTAIN TAKEN \u00B7 BOUNTY +"+e.bounty,"#ffd76a",true);
+    radio("Down she goes, Captain! That was "+e.captain+"'s ship \u2014 the bounty is ours, and her hold is full.");
+  }else radio("Down she goes, Captain! Two bars of her gold are ours, and her hold besides.");
+  if(e.kind==="voc"){factionAdj(0,-8);factionAdj(2,6);}else{factionAdj(0,7);factionAdj(2,-6);}
+  checkFeats();
+}
+function puff(x,y,z,col,n,size,spread,up,life){
+  for(let i=0;i<n;i++)parts.push({x,y,z,vx:(vrng()-0.5)*spread,vy:up*(0.4+vrng()*0.8),vz:(vrng()-0.5)*spread,
+    l:0,max:life*(0.6+vrng()*0.7),col:C(col),s0:size*(0.6+vrng()*0.8),grow:1.6+vrng()});
+  if(parts.length>240)parts.splice(0,parts.length-240);
+}
+function splash(x,z,big){puff(x,1.5,z,"#eafcff",big?10:5,big?16:9,26,0.7);}
+let floaters=[];
+function floatTxt(x,y,z,txt,col,big){floaters.push({x,y,z,txt,col,l:0,big:!!big});if(floaters.length>10)floaters.shift();}
+function toast(msg,sec){const t=$("toast");t.textContent=msg;t.style.opacity=1;toastT=sec||2.6;}
+function radio(msg){const r=$("radio");r.textContent=msg;r.style.opacity=1;radioT=9;}
+function shipSidePos(o,side,off){const a=o.h+(side==="port"?-Math.PI/2:Math.PI/2);return [o.x+Math.cos(a)*off,o.y+Math.sin(a)*off];}
+function fire(side){
+  if(P.rl[side]>0||G.over||G.cardsOpen||G.boarding||G.prizeOpen||!started)return;
+  const st=SHOTTYPES[G.shotIdx];
+  P.rl[side]=reloadTime()*st.rl;G.shots++;P.warm=2.5;
+  if(side==="port")P.flashP=0.14;else P.flashS=0.14;
+  sfx(140,.35,"sawtooth",.2);shake=5;
+  const base=P.h+(side==="port"?-Math.PI/2:Math.PI/2);
+  const [mx,mz]=shipSidePos(P,side,17);
+  for(let i=0;i<P.guns*st.balls;i++){
+    const sp=0.16*(vrng()-0.5),vv=118+vrng()*36;
+    balls.push({x:mx,y:11,z:mz,vx:Math.cos(base+sp)*vv,vy:30+vrng()*14,vz:Math.sin(base+sp)*vv,foe:false});
+  }
+  puff(mx,12,mz,"#e9e2d2",7,3.2,10,4,0.9);
+  const targets=G.galleon&&!G.galleon.dead?enemies.concat([G.galleon]):enemies;
+  targets.forEach(e=>{
+    if(e.dead)return;
+    const d=dist(P.x,P.y,e.x,e.y),rel=norm(Math.atan2(e.y-P.y,e.x-P.x)-base);
+    if(d<=st.range&&Math.abs(rel)<0.72){
+      const rm=rollMul();
+      const dm=P.guns*9*G.dmgMul*st.dmg*rm*(0.7+vrng()*0.6);e.hull-=dm;G.hits++;
+      G.longest=Math.max(G.longest,Math.round(d*st.longMul));
+      if(st.sails)e.sails=clamp((e.sails===undefined?100:e.sails)-st.sails*(0.7+vrng()*0.6),5,100);
+      if(st.crew){const ck=Math.max(1,Math.round(P.guns*st.crew*(0.6+vrng()*0.7)));e.crew=Math.max(1,e.crew-ck);if(st.id==="grape")e.grapeHits=(e.grapeHits||0)+1;}
+      if(st.burn)e.burn=Math.max(e.burn||0,st.burn);
+      puff(e.x,13,e.y,st.id==="fire"?"#ff8a3a":"#ffb070",7,2.6,14,10,0.7);
+      floatTxt(e.x,26,e.y,(rm>1?"UP-ROLL ":"")+st.name.split(" ")[0]+" -"+Math.round(dm),"#ffd9a0");
+      if(e.hull<=0&&!e.dead)sinkEnemy(e);
+    }
+  });
+  consortFire();
+}
+function consortFire(){
+  const cs=G.consort;if(!cs)return;
+  let tgt=null,bd=330;
+  enemies.forEach(e=>{if(!e.dead){const d=dist(cs.x,cs.y,e.x,e.y);if(d<bd){bd=d;tgt=e;}}});
+  if(!tgt)return;
+  const base=Math.atan2(tgt.y-cs.y,tgt.x-cs.x);
+  for(let i=0;i<4;i++){const sp=0.18*(vrng()-0.5),vv=116+vrng()*30;
+    balls.push({x:cs.x,y:11,z:cs.y,vx:Math.cos(base+sp)*vv,vy:29+vrng()*12,vz:Math.sin(base+sp)*vv,foe:false});}
+  puff(cs.x,12,cs.y,"#e9e2d2",5,2.6,9,4,0.8);
+  if(vrng()<0.55){const dm=P.guns*3.2*(0.7+vrng()*0.6);tgt.hull-=dm;
+    puff(tgt.x,13,tgt.y,"#ffb070",5,2.2,12,9,0.6);
+    floatTxt(tgt.x,24,tgt.y,"CONSORT -"+Math.round(dm),"#cfe8d8");
+    if(tgt.hull<=0&&!tgt.dead)sinkEnemy(tgt);}
+}
+function cycleShot(){
+  if(G.over||G.boarding||G.cardsOpen||G.prizeOpen)return;
+  G.shotIdx=(G.shotIdx+1)%SHOTTYPES.length;
+  toast("SHOT: "+SHOTTYPES[G.shotIdx].name);sfx(520,.12,"sine",.12);
+}
+const SHIPKINDS={voc:{name:"VOC Galley",hull:95,spd:96,pow:7,col:"#2b3a67",crew:48},pirate:{name:"Pirate Perahu",hull:48,spd:132,pow:4,col:"#7a2d1d",crew:32}};
+function makeEnemy(cap,isLord,rankTxt){
+  const cls=SHIPCLASSES[cap.cls];
+  return {hull:cls.hull,max:cls.hull,spd:cls.spd,pow:cls.pow,crew:cls.crew,crewMax:cls.crew,clsName:cls.name,scale:cls.scale,
+    captain:cap.name,ship:cap.ship,bounty:cap.bounty,kind:cap.kind,lord:!!isLord,rankTxt:rankTxt,
+    sails:100,burn:0,grapeHits:0};
+}
+function spawnEnemy(){
+  const isLord=G.spawned>=CAPTAINS.length;
+  const li=(G.spawned-CAPTAINS.length)%SEALORDS.length;
+  const cap=isLord?SEALORDS[li]:CAPTAINS[G.spawned%CAPTAINS.length];
+  const rankTxt=isLord?("SEA LORD "+(li+1)+" OF "+SEALORDS.length):("CAPTAIN "+((G.spawned%CAPTAINS.length)+1)+" OF "+CAPTAINS.length);
+  const base2=makeEnemy(cap,isLord,rankTxt);
+  let ex=0,ey=0,ok=false;
+  for(let tries=0;tries<8&&!ok;tries++){
+    const a=vrng()*TAU,d=640+vrng()*260;
+    ex=clamp(P.x+Math.cos(a)*d,90,WORLD.w-90);ey=clamp(P.y+Math.sin(a)*d,90,WORLD.h-90);
+    ok=ISLANDS.every(s=>dist(ex,ey,s.x,s.y)>s.r+70);
+  }
+  enemies.push(Object.assign(base2,{x:ex,y:ey,h:vrng()*TAU,fireT:2.5+vrng()*2,flee:0,dead:false,sinkT:0,
+    capIdx:isLord?CAPTAINS.length+li:G.spawned%CAPTAINS.length,rl:1+vrng()*2}));
+  G.spawned++;
+  if(!G.enemySeen){G.enemySeen=true;toast("ENEMY SAILS ON THE HORIZON!");radio("Sails on the horizon, Captain. Pirates from the south, a VOC galley ahead. Carry the gold to Banda Neira.");}
+}
+const GALLEON_ROUTE=[[420,330],[2880,430]];
+function spawnGalleon(){
+  const cls=SHIPCLASSES[10];
+  G.galleon={x:GALLEON_ROUTE[0][0],y:GALLEON_ROUTE[0][1],h:0.5,hull:cls.hull,max:cls.hull,spd:26,pow:cls.pow,
+    crew:cls.crew,crewMax:cls.crew,clsName:cls.name,scale:1.35,captain:"The Galleon's Paymaster",
+    ship:"GOLDEN GALLEON OF TIDORE",bounty:2500,kind:"voc",sails:100,burn:0,grapeHits:0,dead:false,sinkT:0,
+    rl:3,fireT:9,flee:0,galleonFlag:true,rankTxt:"THE PRIZE OF PRIZES",legTgt:GALLEON_ROUTE[1]};
+}
+function enemyFire(e){
+  e.rl=reloadTime()*(0.9+vrng()*0.4)*(G.enemyRlMul||1);
+  const base=Math.atan2(P.y-e.y,P.x-e.x);
+  const sx=e.x+Math.cos(base)*17,sz=e.y+Math.sin(base)*17;
+  for(let i=0;i<4;i++){const sp=0.2*(vrng()-0.5),vv=112+vrng()*30;
+    balls.push({x:sx,y:11,z:sz,vx:Math.cos(base+sp)*vv,vy:28+vrng()*12,vz:Math.sin(base+sp)*vv,foe:true});}
+  puff(sx,12,sz,"#e9e2d2",6,3,10,4,0.9);
+  sfx(110,.3,"sawtooth",.12);
+  const dm=e.pow*(0.6+vrng()*0.5);P.hull=clamp(P.hull-dm,0,100);
+  if(P.hull<55)P.flood=clamp(P.flood+5,0,100);
+  P.sailsHp=clamp(100-(100-P.hull)*0.7,0,100);
+  puff(P.x,12,P.y,"#ffb070",6,2.4,12,9,0.7);
+  floatTxt(P.x,28,P.y,"-"+Math.round(dm),"#ff9a80");
+  shake=Math.max(shake,3.5);
+  if(P.hull<=0)endGame(false);
+}
+function bribe(){
+  if(G.over||G.boarding)return;
+  let tgt=null,bd=330;
+  enemies.forEach(e=>{if(!e.dead&&e.kind==="pirate"){const d=dist(P.x,P.y,e.x,e.y);if(d<bd){bd=d;tgt=e;}}});
+  if(!tgt){toast("NO PIRATE NEAR ENOUGH TO BRIBE");return;}
+  if(P.gold<6){toast("NOT ENOUGH GOLD TO BRIBE HER OFF");return;}
+  P.gold-=6;tgt.flee=9;factionAdj(2,4);factionAdj(0,-3);G.events.push({t:G.t,k:"wind"});
+  toast("BRIBED OFF \u00B7 \u22126 GOLD");radio("Six bars over the side in a chest, Captain. The "+tgt.ship+" sheers away, rich and quiet.");
+  sfx(660,.18,"sine",.15);
+}
+function jettison(){
+  if(G.over||G.boarding)return;
+  if(P.gold<3){toast("THE HOLD IS TOO LIGHT ALREADY");return;}
+  P.gold-=3;G.jettisonT=7;
+  splash(P.x-Math.cos(P.h)*30,P.y-Math.sin(P.h)*30,true);
+  toast("GOLD OVERBOARD \u00B7 SHE RIDES LIGHTER");radio("Three bars to the deep, Captain. She lifts already \u2014 feel her go.");
+  sfx(300,.25,"sine",.15);
+}
+/* ================= boarding (v5 rules, whole) ================= */
+const BMOVES=["RUSH THE QUARTERDECK","HOLD THE WAIST","CUT THE RIGGING"];
+function startBoarding(e){
+  if(G.boarding||G.over||G.cardsOpen||G.prizeOpen||e.dead)return;
+  G.boarding={e,round:1,our:P.crew.sails+P.crew.guns+P.crew.pumps,ourMax:P.crew.sails+P.crew.guns+P.crew.pumps,
+    her:e.crew,herMax:e.crew,log:[],done:false,closeT:0};
+  G.events.push({t:G.t,k:"board"});
+  $("boardPanel").classList.remove("hidden");
+  if(e.crew<e.crewMax)G.boarding.log.push({txt:"<b>GRAPE BEFORE THE GRAPPLES:</b> "+(e.grapeHits||0)+" GRAPE HITS STRUCK HER FIRST \u2014 HER CREW CUT FROM "+e.crewMax+" TO "+e.crew+" HANDS BEFORE A BLADE WAS DRAWN."});
+  radio("Grapples away, Captain! "+e.captain+" fights for the "+e.ship+"!");
+  sfx(90,.4,"sawtooth",.2);
+  syncBoard();
+}
+function boardChoice(k){
+  const B=G.boarding;if(!B||B.done)return;
+  const her=Math.floor(vrng()*3);
+  const beats=(a,b)=>(a===0&&b===2)||(a===2&&b===1)||(a===1&&b===0);
+  let res,ol,hl;
+  if(k===her){ol=3+Math.floor(vrng()*3);hl=3+Math.floor(vrng()*3);res="HAND TO HAND";}
+  else if(beats(k,her)){hl=6+Math.floor(vrng()*5);ol=1+Math.floor(vrng()*3);res="CARRIED";}
+  else{ol=5+Math.floor(vrng()*4);hl=1+Math.floor(vrng()*3);res="THROWN BACK";}
+  if(G.surgeon)ol=Math.ceil(ol/2);
+  B.our=Math.max(0,B.our-ol);B.her=Math.max(0,B.her-hl);
+  B.log.push({txt:"<b><span class='rd'>ROUND "+B.round+":</span></b> "+BMOVES[k]+" AGAINST "+BMOVES[her]+": <b>"+res+"</b>, "+ol+" OF OURS AND "+hl+" OF HERS DOWN"});
+  B.round++;
+  sfx(res==="CARRIED"?220:110,.3,"sawtooth",.2);shake=6;
+  if(B.her<=0||B.our<=0||B.round>3)finishBoarding();else syncBoard();
+}
+function finishBoarding(){
+  const B=G.boarding,e=B.e;B.done=true;B.closeT=shotMode?999:2.8;
+  const win=B.her<=0||B.our>B.her;
+  if(win){
+    e.dead=true;e.sinkT=0;G.sunk++;G.boardWins++;
+    B.log.push({txt:"<b>SHE STRIKES HER COLOURS!</b> THE "+e.ship.toUpperCase()+" IS OURS \u2014 CHOOSE HER FATE, CAPTAIN: PLUNDER HER, TAKE HER IN, SINK HER, OR KEEP HER AS CONSORT."});
+    toast("PRIZE TAKEN BY BOARDING!");
+    if(e.galleonFlag){G.galleon=null;G.galleonT=120;}
+    G.pendingPrize=e;
+  }else{
+    P.gold=Math.max(0,P.gold-3);P.hull=clamp(P.hull-8,1,100);e.flee=6;
+    B.log.push({txt:"<b>THEY THROW US BACK!</b> WE CUT THE GRAPPLES AND SHEER OFF, THREE BARS THE POORER FOR IT."});
+    toast("BOARDED OFF \u2014 SHE SHEERS AWAY");
+    radio("They were too many, Captain. We cut away and live to sail.");
+  }
+  syncBoard();checkFeats();
+}
+function syncBoard(){
+  const B=G.boarding;if(!B)return;const e=B.e;
+  $("boardSub").textContent="AGAINST "+e.captain.toUpperCase()+", "+(e.rankTxt||"CAPTAIN")+", ABOARD THE "+e.ship.toUpperCase()+" \u00B7 "+(e.clsName||"")+" CLASS";
+  $("boardGrape").textContent=e.crew<e.crewMax?("GRAPE BEFORE THE GRAPPLES: "+(e.grapeHits||0)+" HITS \u00B7 HER CREW CUT FROM "+e.crewMax+" TO "+e.crew+" HANDS"):"NO GRAPE STRUCK HER \u2014 HER CREW STANDS WHOLE AT "+e.crewMax+" HANDS";
+  $("bbOurTxt").textContent=B.our+" OF "+B.ourMax+" HANDS";
+  $("bbHerTxt").textContent=B.her+" OF "+B.herMax+" HANDS";
+  $("bbOur").style.width=(B.our/Math.max(1,B.ourMax)*100)+"%";
+  $("bbHer").style.width=(B.her/Math.max(1,B.herMax)*100)+"%";
+  const flavor=["HER MEN DRAW UP ACROSS THE WAIST WITH PIKES.","HER CAPTAIN CALLS FOR ONE MORE RUSH.","OUR LADS CROUCH BEHIND THE RAIL, BLADES READY."];
+  $("boardNote").textContent=B.done?(B.her<=0||B.our>B.her?"SHE STRIKES HER COLOURS \u2014 THE PRIZE IS OURS":"WE CUT THE GRAPPLES AND SHEER OFF")
+    :"GRAPPLES AWAY \u00B7 ROUND "+Math.min(3,B.round)+" OF 3 \u00B7 "+flavor[Math.min(2,B.round-1)];
+  $("boardLog").innerHTML=B.log.length?B.log.slice(-3).map(l=>"<p>"+l.txt+"</p>").join("")
+    :"<p><b><span class='rd'>ROUND 1:</span></b> THE CREWS MEET AT THE RAIL \u2014 CHOOSE THE FIRST MOVE, CAPTAIN.</p>";
+  document.querySelectorAll(".bbtn[data-bm]").forEach(b=>b.classList.remove("sel"));
+}
+/* ================= prize screen (v7) ================= */
+function prizeCargoRoll(e){
+  const pool=GOODS.filter(g=>g.name!=="GOLD BARS");const out=[];let tons=2+Math.floor(vrng()*3)+Math.floor((e.scale||1)*2);
+  if(e.galleonFlag)tons=9;
+  for(let i=0;i<tons;i++){const g=pool[Math.floor(vrng()*pool.length)];const f=out.find(o=>o[0]===g.name);if(f)f[1]++;else out.push([g.name,1]);}
+  return out;
+}
+function factionRowsHTML(){
+  return FACTIONS.map((f,i)=>{const v=G.fact[i];return "<div class='factrow'><span class='fn'>"+f.name+"</span><span class='bar'><i style='width:"+clamp(v+50,0,100)+"%;background:"+(v>=0?"#0e7a6d":"#b3341f")+"'></i></span><span class='fs'>"+factionStanding(v)+" "+(v>0?"+":"")+v+"</span></div>";}).join("");
+}
+function openPrize(e){
+  G.prizeOpen=true;
+  e.prizeCargo=prizeCargoRoll(e);
+  $("prizeSub").textContent="THE "+e.ship.toUpperCase()+" STRUCK HER COLOURS \u00B7 "+e.captain.toUpperCase()+" IS OUR PRISONER";
+  let worth=0;
+  $("prizeManifest").innerHTML=e.prizeCargo.map(([n,t])=>{const g=GOODS.find(g2=>g2.name===n);worth+=t*g.price;
+    return "<div class='prow'><span>"+n+"</span><span class='dots'></span><span>"+t+" T</span><span style='min-width:54px;text-align:right'>"+fmt(t*g.price)+"</span></div>";}).join("");
+  e.prizeWorth=worth;
+  setText("prizeWorth",fmt(worth));
+  setText("prizeComm",G.commDone+" OF "+COMMISSIONS.length);
+  setText("prizeBy",(G.sunk-G.boardWins)+" / "+G.boardWins);
+  $("prizeFactions").innerHTML=factionRowsHTML();
+  const tiles=[["BROADSIDES FIRED",G.shots],["BALLS ON TARGET",G.hits],["LONGEST SHOT",G.longest+" YD"],["PRIZES TAKEN",G.sunk],
+    ["CAPTAINS TAKEN",G.captainsTaken],["SQUARES INKED",G.inked.size+" / 64"],["PORTS MADE",G.portsMade+" / "+PORTS.length],["TREASURES RAISED",G.treasuresFound+" / 6"]];
+  $("prizeStats").innerHTML=tiles.map(t=>"<div class='st'><div class='sl'>"+t[0]+"</div><div class='sv'>"+t[1]+"</div></div>").join("");
+  const mx=Math.max(1,...G.legScores);
+  $("prizeLegs").innerHTML=G.legScores.map((sv,i)=>"<div class='lb"+(i===2?" r":"")+"'><i style='height:"+Math.max(6,sv/mx*42)+"px'></i><span>LEG "+(i+1)+"<br>"+fmt(sv)+"</span></div>").join("");
+  const fs=G.score+plunderWorth()+P.gold*20;
+  let ri=0;RANKS.forEach((r,i)=>{if(fs>=r.at)ri=i;});
+  $("prizeRanks").innerHTML=RANKS.map((r,i)=>"<div class='rankrow"+(i===ri?" cur":"")+"'><span class='ra'>RANK "+(i+1)+"</span><span>"+r.name+"</span><span>"+fmt(r.at)+"</span></div>").join("");
+  setText("prizeRankNow","RANK "+(ri+1)+" OF 7");
+  setText("prizeScore",fmt(fs));
+  $("grade2").textContent=fs>=26000?"S":fs>=19000?"A":fs>=13000?"B":fs>=7000?"C":fs>=3000?"D":"F";
+  setText("prizeFeats","FEATS "+FEATS.filter(f=>G.feats[f.id]).length+" OF 12");
+  const db=dayBells();
+  $("prizeStrip").innerHTML="VOYAGE: DAY "+db.day+" &middot; "+G.sunk+" PRIZES &middot; "+G.inked.size+" OF 64 SQUARES INKED &middot; "+G.portsMade+" OF "+PORTS.length+" PORTS MADE &middot; "+G.treasuresFound+" OF 6 TREASURES RAISED";
+  $("prizeOv").classList.remove("hidden");
+}
+function prizePick(k){
+  const e=G.pendingPrize;if(!e||!G.prizeOpen)return;
+  const lg=leg()-1;
+  if(k===0){
+    G.score+=600;G.legScores[lg]+=600;
+    (e.prizeCargo||[]).forEach(([gn,tn])=>{for(let i=0;i<tn;i++){G.cargo[gn]=(G.cargo[gn]||0)+1;G.cargoTons++;}});
+    P.gold+=3;factionAdj(1,4);
+    radio("Plundered to the waterline, Captain \u2014 her cargo is ours and she drifts away empty.");
+  }else if(k===1){
+    G.score+=900;G.legScores[lg]+=900;
+    P.guns=clamp(P.guns+1,0,8);P.hull=clamp(P.hull+12,0,100);factionAdj(3,5);
+    radio("A prize crew takes her in, Captain. Her guns come to us, and the harbour masters nod approval.");
+  }else if(k===2){
+    G.score+=1100;G.legScores[lg]+=1100;
+    if(e.kind==="voc")factionAdj(2,5);else factionAdj(0,5);
+    radio("Down she goes, Captain \u2014 no witnesses, no complaints, and the score keeps the tale.");
+  }else{
+    G.score+=450;G.legScores[lg]+=450;
+    G.consort={x:e.x,y:e.y,h:e.h,kind:e.kind,ship:e.ship,scale:e.scale||1,t:120};
+    factionAdj(2,4);
+    radio("She sails as our consort now, Captain \u2014 her guns answer with ours for a while.");
+  }
+  if(e.captain){G.captainsTaken++;G.score+=e.bounty;}
+  if(e.galleonFlag){G.score+=1500;takeCargo(6);P.gold+=4;}
+  G.pendingPrize=null;G.prizeOpen=false;$("prizeOv").classList.add("hidden");
+  checkCommissions();checkFeats();
+}
+function digTreasure(){
+  if(G.over||G.boarding||G.prizeOpen||!G.treasureNear||G.treasureNear.d>=130)return;
+  const t=G.treasureNear.t;t.got=true;G.treasuresFound++;
+  G.score+=t.worth;P.gold+=2;
+  toast("TREASURE RAISED \u00B7 "+t.name+" +"+fmt(t.worth));
+  radio("Up she comes, Captain! "+t.name.charAt(0)+t.name.slice(1).toLowerCase()+" \u2014 "+fmt(t.worth)+" doubloons of old gold, and two bars for the hold.");
+  sfx(880,.3,"sine",.16);checkFeats();
+}
+/* ================= ports & refits ================= */
+function openCards(idx){
+  G.cardsOpen=true;G.postIdx=idx;
+  G.events.push({t:G.t,k:"post"});
+  $("portName").textContent=POSTS[idx].name+" \u00B7 TRADING POST";
+  $("portSub").textContent="Choose 1 of 3 \u00B7 leg "+(idx+1)+" complete \u00B7 every minute at the dock brings the storm closer \u00B7 a refit costs doubloons from the score";
+  G.cardSet=[0,1,2].map(k2=>(G.postsCalled*3+k2)%CARDS.length);
+  const box=$("cards");box.innerHTML="";
+  G.cardSet.forEach((ci,pos)=>{
+    const c=CARDS[ci],d=document.createElement("div");d.className="card";
+    d.innerHTML="<div class='ic'>"+c.icon+"</div><h4>"+c.t+"</h4><p>"+c.d+"</p><div class='cost'>"+fmt(c.cost*40)+" DOUBLOONS</div><span class='key'>PRESS "+(pos+1)+"</span>";
+    d.onclick=()=>pickCard(pos);box.appendChild(d);
+  });
+  $("portPanel").classList.remove("hidden");
+}
+function pickCard(pos){
+  if(!G.cardsOpen)return;
+  const c=CARDS[G.cardSet[pos]];
+  G.score=Math.max(0,G.score-c.cost*40);
+  c.fn();
+  G.postsCalled++;G.legBase=G.score;
+  POSTS[G.postIdx].visited=true;
+  G.cardsOpen=false;$("portPanel").classList.add("hidden");
+  toast("REFIT: "+c.t);radio("The dockmaster bows, Captain. "+c.t.toLowerCase()+" \u2014 she sails the better for it.");
+  sfx(520,.2,"sine",.15);
+  checkCommissions();
+}
+function checkCommissions(){
+  let moved=true;
+  while(moved){moved=false;
+    if(G.commIdx<COMMISSIONS.length&&COMMISSIONS[G.commIdx].test()){
+      const c=COMMISSIONS[G.commIdx];
+      G.score+=c.reward;G.legScores[leg()-1]+=c.reward;G.commDone++;G.commIdx++;G.commStartDay=dayBells().day;moved=true;
+      toast("LETTER ANSWERED \u00B7 +"+fmt(c.reward));sfx(760,.25,"sine",.14);
+    }
+  }
+}
+function checkFeats(){
+  FEATS.forEach(f=>{if(!G.feats[f.id]&&f.test()){G.feats[f.id]=1;G.score+=150;toast("FEAT SEALED: "+f.t+" \u00B7 +150");}});
+}
+/* ================= update ================= */
+let promptEnemy=null;
+function update(dt){
+  if(!started||G.over)return;
+  if(!G.cardsOpen)G.t+=dt;
+  G.storm-=dt;
+  if(G.storm<=0&&!G.win){endGame(false);return;}
+  const rgNow=curRegion();G.regionTag=rgNow.tag;G.regionIdx=REGIONS.indexOf(rgNow);
+  G.fogBoost=rgNow.tag==="FOG BANKS"?0.00038:0;
+  G.enemyRlMul=rgNow.tag==="GUN LAW"?0.72:rgNow.tag==="COMPANY LAW"?0.85:1;
+  G.gust=(rgNow.tag==="SQUALL LINES"&&(G.t%23)<4)?1.45:1;
+  if(rgNow.tag==="TIDE RACES"){P.x+=Math.cos(0.8)*13*dt;P.y+=Math.sin(0.8)*13*dt;}
+  if(rgNow.tag==="ASH AND EMBERS")P.sailsHp=clamp(P.sailsHp-dt*0.12,40,100);
+  const cmNow=COMMISSIONS[G.commIdx];
+  if(cmNow&&cmNow.days&&dayBells().day>G.commStartDay+cmNow.days){G.commIdx++;G.commStartDay=dayBells().day;toast("THE LETTER LAPSED \u2014 TOO LATE");}
+  wind.next-=dt;
+  if(wind.next<=0){wind.dir=norm(wind.dir+(vrng()-0.5)*1.1);wind.spd=clamp(wind.spd+(vrng()-0.5)*5,8,17);wind.next=14+vrng()*10;G.events.push({t:G.t,k:"wind"});}
+  if(G.jettisonT>0)G.jettisonT-=dt;
+  if(toastT>0){toastT-=dt;if(toastT<=0)$("toast").style.opacity=0;}
+  if(radioT>0){radioT-=dt;if(radioT<=0)$("radio").style.opacity=0;}
+  /* --- player --- */
+  const B=G.boarding;
+  if(B){
+    P.spd=lerp(P.spd,0,dt*3);
+    const e=B.e,tx=P.x+Math.cos(P.h+Math.PI/2)*36,tz=P.y+Math.sin(P.h+Math.PI/2)*36;
+    e.x=lerp(e.x,tx,dt*2.2);e.y=lerp(e.y,tz,dt*2.2);e.h=lerp(e.h,P.h,dt*2.2);
+    if(B.done){B.closeT-=dt;if(B.closeT<=0){$("boardPanel").classList.add("hidden");G.boarding=null;if(G.pendingPrize)openPrize(G.pendingPrize);}}
+  }else if(!G.cardsOpen&&!G.prizeOpen){
+    if(keys["KeyW"]||keys["ArrowUp"])P.sail=clamp(P.sail+dt*0.65,0,1);
+    if(keys["KeyS"]||keys["ArrowDown"])P.sail=clamp(P.sail-dt*0.65,0,1);
+    let turn=0;
+    if(keys["KeyA"]||keys["ArrowLeft"])turn-=1;
+    if(keys["KeyD"]||keys["ArrowRight"])turn+=1;
+    if(touchTurn)turn=touchTurn;
+    const prevRel=norm(P.h-wind.dir);
+    P.h+=turn*dt*(0.22+Math.abs(P.spd)/260)*(P.spd<0?0.4:1);
+    const newRel=norm(P.h-wind.dir);
+    if(Math.sign(prevRel)!==Math.sign(newRel)&&P.sail>=0.75&&Math.abs(P.spd)>60&&G.t-G.lastTack>6){G.cleanTurns++;G.lastTack=G.t;}
+    const heelT=clamp(Math.sin(norm(P.h-wind.dir))*P.sail*0.55+turn*0.18,-0.8,0.8)*(0.75+0.35*loadFactor());
+    P.heel=lerp(P.heel,heelT,dt*2.4);
+    G.maxMult=Math.max(G.maxMult,multNow());
+    let tgt=178*P.sail*windFactor()*(1+G.speedBonus)*(G.jettisonT>0?1.22:1)*clamp(1.18-(loadFactor()-1)*0.35,0.78,1.18)*(G.gust||1)*(G.regionTag==="TRADE WIND AND SWELL"?1.12:1);
+    if(P.flood>60)tgt*=0.55;
+    if(P.stuck>0){tgt=0;P.stuck-=dt;}
+    P.spd=lerp(P.spd,tgt,dt*0.55);
+    P.x+=Math.cos(P.h)*P.spd*dt;P.y+=Math.sin(P.h)*P.spd*dt;
+    G.dist+=Math.abs(P.spd)*dt/1400;
+    G.inked.add(clamp(Math.floor(P.x/(WORLD.w/8)),0,7)+8*clamp(Math.floor(P.y/(WORLD.h/8)),0,7));
+    if(Math.abs(P.spd)>60){G.wakeT-=dt;if(G.wakeT<=0){G.wakeT=0.12;puff(P.x-Math.cos(P.h)*36,1.2,P.y-Math.sin(P.h)*36,"#eafcff",2,7,8,0.3,1.1);}}
+    P.x=clamp(P.x,60,WORLD.w-60);P.y=clamp(P.y,60,WORLD.h-60);
+    /* grounding */
+    for(const s of ISLANDS){
+      if(s.cat!=="ISLAND"&&s.cat!=="ROCK"&&s.cat!=="ISLET"&&!(s.cat==="SANDBAR"&&Math.abs(P.spd)>52))continue;
+      if(PORTS.some(p=>dist(P.x,P.y,p.x,p.y)<170))break;
+      const d=dist(P.x,P.y,s.x,s.y);
+      if(d<s.r*0.82){
+        if(Math.abs(P.spd)>34&&P.stuck<=0){P.hull=clamp(P.hull-(s.cat==="SANDBAR"?4:9),0,100);G.grounded++;G.events.push({t:G.t,k:"ground"});toast("AGROUND ON "+s.name.toUpperCase()+"!");radio("We are aground, Captain! Off, off \u2014 she grinds on the "+s.cat.toLowerCase()+".");shake=8;sfx(70,.5,"sawtooth",.25);P.stuck=0.9;}
+        const push=(s.r*0.82-d)+2,pa=Math.atan2(P.y-s.y,P.x-s.x);
+        P.x+=Math.cos(pa)*push;P.y+=Math.sin(pa)*push;P.spd*=0.3;
+      }
+    }
+    /* ports */
+    for(let i=0;i<PORTS.length;i++){
+      const p=PORTS[i],d=dist(P.x,P.y,p.x,p.y);
+      if(d<125){
+        if(i===PORTS.length-1){endGame(true);return;}
+        if(!p.made){p.made=true;G.portsMade++;G.score+=150;factionAdj(3,5);factionAdj(1,3);
+          toast("PORT MADE: "+p.name+" \u00B7 +150");radio("We make "+p.name+", Captain. The harbour guns dip their colours to us.");
+          if(G.officers.length<OFFICERS.length&&G.portsMade>=G.officers.length+1){const oi=G.officers.length;G.officers.push(oi);const of=OFFICERS[oi];
+            if(oi===0)G.reloadMul*=0.84;if(oi===1)G.speedBonus+=0.08;if(oi===2)G.pumpMul=Math.max(G.pumpMul,1.5);if(oi===3)G.surgeon=true;
+            toast("OFFICER ABOARD: "+of.role);radio(of.who+" signs aboard at "+p.name+", Captain \u2014 "+of.fx.toLowerCase()+".");}
+          checkCommissions();}
+        const pi=POSTS.findIndex(q=>q.name===p.name);
+        if(pi>=0&&!POSTS[pi].visited&&!G.cardsOpen){openCards(pi);}
+      }
+    }
+  }
+  /* reloads */
+  P.rl.port=Math.max(0,P.rl.port-dt);P.rl.stbd=Math.max(0,P.rl.stbd-dt);
+  P.flashP=Math.max(0,P.flashP-dt);P.flashS=Math.max(0,P.flashS-dt);
+  if(P.warm>0)P.warm-=dt;
+  /* flooding */
+  if(P.hull<100)P.flood=clamp(P.flood+dt*(100-P.hull)*0.006,0,100);
+  P.flood=clamp(P.flood-dt*1.05*G.pumpMul*(P.crew.pumps/6)*(G.jettisonT>0?1.5:1),0,100);
+  if(P.flood>=100){P.hull=clamp(P.hull-dt*2.2,0,100);if(P.hull<=0){endGame(false);return;}}
+  /* --- enemies --- */
+  if(!G.cardsOpen&&!G.prizeOpen&&!B){
+    G.spawnT-=dt;
+    if(G.spawnT<=0&&enemies.filter(e=>!e.dead).length<3&&G.spawned<CAPTAINS.length+SEALORDS.length){spawnEnemy();G.spawnT=13+vrng()*6;}
+  }
+  promptEnemy=null;
+  for(const e of enemies){
+    if(e.dead){e.sinkT+=dt;continue;}
+    if(e.burn>0){e.burn-=dt;e.hull-=2.5*dt;if(vrng()<dt*2)puff(e.x,15,e.y,"#ff8a3a",3,2.4,8,7,0.6);
+      if(e.hull<=0&&!e.dead)sinkEnemy(e);}
+    if(e.dead){e.sinkT+=dt;continue;}
+    const d=dist(P.x,P.y,e.x,e.y);
+    if(!B&&!G.cardsOpen&&!G.prizeOpen){
+      let want;
+      if(e.flee>0){e.flee-=dt;want=Math.atan2(e.y-P.y,e.x-P.x);}
+      else if(d>320)want=Math.atan2(P.y-e.y,P.x-e.x);
+      else if(d>170){const side=(e.capIdx%2?1:-1);want=Math.atan2((P.y+Math.cos(P.h)*side*190)-e.y,(P.x-Math.sin(P.h)*side*190)-e.x);want=Math.atan2(P.y+Math.sin(P.h+side*Math.PI/2)*190-e.y,P.x+Math.cos(P.h+side*Math.PI/2)*190-e.x);}
+      else want=P.h;
+      let dh=norm(want-e.h);e.h+=clamp(dh,-dt*0.55,dt*0.55);
+      const esp=e.spd*(d>430?1.5:1)*(e.flee>0?1.25:1)*(0.45+0.55*((e.sails===undefined?100:e.sails)/100));
+      e.x+=Math.cos(e.h)*esp*dt;e.y+=Math.sin(e.h)*esp*dt;
+      e.x=clamp(e.x,50,WORLD.w-50);e.y=clamp(e.y,50,WORLD.h-50);
+      e.rl-=dt;
+      const rel=Math.abs(norm(Math.atan2(P.y-e.y,P.x-e.x)-(e.h+Math.PI/2)));
+      const rel2=Math.abs(norm(Math.atan2(P.y-e.y,P.x-e.x)-(e.h-Math.PI/2)));
+      if(e.rl<=0&&d<(G.regionTag==="FOG BANKS"?205:285)&&(rel<0.8||rel2<0.8)&&!G.cardsOpen&&!G.prizeOpen)enemyFire(e);
+      if(d<98&&e.hull<kHullForBoard(e))promptEnemy=e;
+    }
+  }
+  if(G.galleon&&!G.galleon.dead){const g2=G.galleon;
+    const want=Math.atan2(g2.legTgt[1]-g2.y,g2.legTgt[0]-g2.x);
+    g2.h+=clamp(norm(want-g2.h),-dt*0.2,dt*0.2);
+    g2.x+=Math.cos(g2.h)*26*dt;g2.y+=Math.sin(g2.h)*26*dt;
+    if(dist(g2.x,g2.y,g2.legTgt[0],g2.legTgt[1])<90)g2.legTgt=g2.legTgt===GALLEON_ROUTE[0]?GALLEON_ROUTE[1]:GALLEON_ROUTE[0];
+    g2.rl-=dt;
+    if(g2.rl<=0&&dist(P.x,P.y,g2.x,g2.y)<300&&!G.cardsOpen&&!G.prizeOpen&&!B)enemyFire(g2);
+    if(dist(P.x,P.y,g2.x,g2.y)<98)promptEnemy=g2;
+  }else if(!G.galleon){G.galleonT-=dt;if(G.galleonT<=0)spawnGalleon();}
+  if(G.consort){const cs=G.consort;cs.t-=dt;
+    const tx=P.x-Math.cos(P.h)*130-Math.sin(P.h)*46,ty=P.y-Math.sin(P.h)*130+Math.cos(P.h)*46;
+    const want2=Math.atan2(ty-cs.y,tx-cs.x);
+    cs.h+=clamp(norm(want2-cs.h),-dt*0.8,dt*0.8);
+    cs.x+=Math.cos(cs.h)*150*dt;cs.y+=Math.sin(cs.h)*150*dt;
+    if(cs.t<=0){G.consort=null;radio("The consort parts company, Captain, and is away for her own port.");}
+  }
+  enemies=enemies.filter(e=>!(e.dead&&e.sinkT>3.6));
+  const pr=$("prompt");
+  G.treasureNear=null;
+  if(G.treasures){let bd2=1e9;G.treasures.forEach(t=>{if(!t.got){const d=dist(P.x,P.y,t.x,t.y);if(d<bd2){bd2=d;G.treasureNear={t:t,d:bd2};}}});}
+  if(promptEnemy&&!B){pr.textContent="F \u00B7 GRAPPLE & BOARD THE "+promptEnemy.ship.toUpperCase()+" ("+promptEnemy.captain.toUpperCase()+")";pr.style.opacity=1;}
+  else if(G.treasureNear&&G.treasureNear.d<130&&!B){const tn=G.treasureNear;pr.textContent="X \u00B7 RAISE "+tn.t.name+" \u00B7 BEARING "+compassOf(Math.atan2(tn.t.y-P.y,tn.t.x-P.x))+" "+Math.round(tn.d*1.35)+" YD";pr.style.opacity=1;}
+  else pr.style.opacity=0;
+  /* balls */
+  for(const bl of balls){
+    bl.vy-=62*dt;bl.x+=bl.vx*dt;bl.y+=bl.vy*dt;bl.z+=bl.vz*dt;
+    if(bl.y<0){splash(bl.x,bl.z,Math.abs(bl.vy)>40);bl.dead=true;}
+    if(!bl.foe)for(const e of enemies){if(!e.dead&&dist(bl.x,bl.z,e.x,e.y)<22&&bl.y<26){puff(e.x,13,e.y,"#d8cfb8",4,2,10,8,0.5);bl.dead=true;break;}}
+    if(bl.foe&&dist(bl.x,bl.z,P.x,P.y)<22&&bl.y<26){puff(P.x,12,P.y,"#d8cfb8",4,2,10,8,0.5);bl.dead=true;}
+  }
+  balls=balls.filter(b=>!b.dead);
+  /* particles */
+  for(const pt of parts){pt.l+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.z+=pt.vz*dt;pt.vy-=3*dt;pt.vx*=0.985;pt.vz*=0.985;}
+  parts=parts.filter(p=>p.l<p.max);
+  for(const f of floaters)f.l+=dt;
+  floaters=floaters.filter(f=>f.l<1.7);
+  /* history + checks */
+  G.histT+=dt;
+  if(G.histT>2){G.histT=0;G.hist.push({spd:Math.abs(P.spd),heel:Math.abs(P.heel)});if(G.hist.length>160)G.hist.shift();
+    checkCommissions();checkFeats();}
+  shake=Math.max(0,shake-dt*14);
+}
+function kHullForBoard(e){return e.max+1;} // any live enemy alongside may be grappled
+</script>
+<script>
+/* ================= rendering ================= */
+const projM=mPersp(0.96,1280/800,1,12000);
+let camMode="title", camPos=[700,180,1900], camTgt=[700,10,1150], viewM=mIdent();
+function shipModel(o,heel,pitch,bobY){
+  return mMul(mTrans(o.x,bobY,o.y),mMul(mRotY(-o.h),mMul(mRotX(heel),mRotZ(pitch))));
+}
+function project(x,y,z){
+  const v=mMul(projM,viewM);
+  const cx=v[0]*x+v[4]*y+v[8]*z+v[12], cy=v[1]*x+v[5]*y+v[9]*z+v[13], cw=v[3]*x+v[7]*y+v[11]*z+v[15];
+  if(cw<=0)return null;
+  return {x:(cx/cw*0.5+0.5)*1280, y:(1-(cy/cw*0.5+0.5))*800};
+}
+function render(timeNow){
+  const tSec=shotMode?2.35:timeNow/1000;
+  gl.viewport(0,0,1280,800);
+  gl.clearColor(0.85,0.63,0.38,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(U.time,tSec);
+  gl.uniform3f(U.cam,camPos[0],camPos[1],camPos[2]);
+  gl.uniform1f(U.fogDen,camMode==="chart"?0.00010:0.00042+((typeof G!=="undefined"&&G&&G.fogBoost)||0));
+  viewM=mLook(camPos,camTgt,[0,1,0]);
+  /* sky, pinned to the camera */
+  gl.depthMask(false);
+  drawMesh(skyMesh,mTrans(camPos[0],0,camPos[2]),viewM,projM,0,1);
+  gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
+  /* sea */
+  drawMesh(seaMesh,mIdent(),viewM,projM,1.05,1);
+  /* islands (port-adjacent ones are represented by the port islets) */
+  ISLANDS.forEach((s,i)=>{ if(PORTS.some(p=>dist(s.x,s.y,p.x,p.y)<170))return; drawMesh(islandMeshes[i],mIdent(),viewM,projM,0,1); });
+  PORTS.forEach((p,i)=>drawMesh(portMeshes[i],mIdent(),viewM,projM,0,1));
+  /* ships */
+  const bobY=Math.sin(tSec*0.85+P.x*0.02)*0.8-P.flood*0.028;
+  const pitch=Math.sin(tSec*0.6)*0.018+(P.spd>10?0.012:0);
+  drawMesh(shipPlayer,shipModel(P,P.heel*0.55,pitch,bobY),viewM,projM,0,1);
+  for(const e of enemies){
+    const sink=e.dead?e.sinkT:0;
+    const m=shipModel(e,sink*0.22+Math.sin(tSec*0.8+e.x)*0.02,sink*0.10,-sink*sink*1.6+Math.sin(tSec*0.9+e.y*0.02)*0.7);
+    drawMesh(e.kind==="voc"?shipVOC:shipPirate,mMul(m,mScale(e.scale||1,e.scale||1,e.scale||1)),viewM,projM,0,1);
+  }
+  if(G.boarding){
+    drawMesh(crewRowOur,mMul(shipModel(P,P.heel*0.55,pitch,bobY),mTrans(0,10.6,0)),viewM,projM,0,1);
+    const be=G.boarding.e;
+    drawMesh(be.kind==="voc"?crewRowHer:crewRowPir,mMul(shipModel(be,0.03,0,0),mTrans(0,10.6,0)),viewM,projM,0,1);
+  }
+  if(G.galleon&&!G.galleon.dead){const g2=G.galleon;
+    drawMesh(shipVOC,mMul(shipModel(g2,Math.sin(tSec*0.7)*0.02,0.01,Math.sin(tSec*0.8)*0.6),mScale(1.35,1.35,1.35)),viewM,projM,0,1);}
+  if(G.consort){const cs=G.consort;
+    drawMesh(cs.kind==="voc"?shipVOC:shipPirate,mMul(shipModel(cs,Math.sin(tSec*0.75+2)*0.02,0.01,Math.sin(tSec*0.85+1)*0.6),mScale(cs.scale||1,cs.scale||1,cs.scale||1)),viewM,projM,0,1);}
+  for(let gi=0;gi<5;gi++){
+    const ga=tSec*0.14+gi*1.256,gr=110+gi*22,gh=58+gi*7+Math.sin(tSec*0.9+gi)*4;
+    const gx=P.x+Math.cos(ga)*gr,gz=P.y+Math.sin(ga)*gr;
+    const gm=mMul(mTrans(gx,gh,gz),mRotY(-ga-Math.PI/2));
+    const flap=Math.sin(tSec*8+gi*1.7)*0.55;
+    drawMesh(gullBody,gm,viewM,projM,0,1);
+    drawMesh(gullWingL,mMul(gm,mRotX(flap)),viewM,projM,0,1);
+    drawMesh(gullWingR,mMul(gm,mRotX(-flap)),viewM,projM,0,1);
+  }
+  /* cannonballs */
+  for(const bl of balls)drawMesh(ballMesh,mTrans(bl.x,bl.y,bl.z),viewM,projM,0,1);
+  /* particles */
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  for(const pt of parts){
+    const f=pt.l/pt.max,sz=pt.s0*(1+pt.grow*f);
+    drawMesh(puffMesh,mMul(mTrans(pt.x,pt.y,pt.z),mScale(sz,sz*0.82,sz)),viewM,projM,0,(1-f)*0.55);
+  }
+  gl.depthMask(true);gl.disable(gl.BLEND);
+  drawLabels();
+  drawFx();
+  drawMini();
+  syncHUD();
+}
+/* ---- projected labels & floaters ---- */
+const labelDivs={};
+function getLabel(id,cls){
+  if(!labelDivs[id]){const d=document.createElement("div");d.className=cls;$("labels").appendChild(d);labelDivs[id]=d;}
+  return labelDivs[id];
+}
+function drawLabels(){
+  const seen=new Set();
+  const showAll=camMode==="chart";
+  PORTS.forEach((p,i)=>{
+    const d=dist(camTgt[0],camTgt[2],p.x,p.y);
+    if(!showAll&&d>1150)return;
+    const pr=project(p.x,26,p.y);if(!pr)return;
+    const el=getLabel("port"+i,"plabel");seen.add("port"+i);
+    el.style.left=pr.x+"px";el.style.top=pr.y+"px";el.style.display="block";
+    el.innerHTML=p.name+"<small>"+REGIONS[p.region].name+(p.made?" \u00B7 MADE":"")+"</small>";
+  });
+  enemies.forEach((e,i)=>{
+    if(e.dead)return;
+    const d=dist(camTgt[0],camTgt[2],e.x,e.y);
+    if(d>950&&!showAll)return;
+    const pr=project(e.x,58,e.y);if(!pr)return;
+    const el=getLabel("foe"+i,"plabel");seen.add("foe"+i);
+    el.style.left=pr.x+"px";el.style.top=pr.y+"px";el.style.display="block";
+    el.innerHTML="<span style='color:#ff9a80'>"+e.ship.toUpperCase()+"</span><small>"+e.captain.toUpperCase()+" \u00B7 BOUNTY "+fmt(e.bounty)+"</small>";
+  });
+  if(G.galleon&&!G.galleon.dead){const g2=G.galleon;const pr=project(g2.x,66,g2.y);
+    if(pr){const el=getLabel("galleon","plabel");seen.add("galleon");
+      el.style.left=pr.x+"px";el.style.top=pr.y+"px";el.style.display="block";
+      const gb=Math.round(((Math.atan2(g2.y-P.y,g2.x-P.x)+Math.PI/2+TAU)%TAU)*180/Math.PI);
+      el.innerHTML="<span style='color:#ffd76a'>THE GOLDEN GALLEON OF TIDORE</span><small>BEARING "+gb+"\u00B0 \u00B7 "+Math.round(dist(P.x,P.y,g2.x,g2.y)*1.35)+" YD \u00B7 PRIZE 2,500</small>";}}
+  floaters.forEach((f,i)=>{
+    const pr=project(f.x,f.y+f.l*16,f.z);if(!pr)return;
+    const el=getLabel("fl"+i,"plabel");seen.add("fl"+i);
+    el.style.left=pr.x+"px";el.style.top=pr.y+"px";el.style.display="block";
+    el.style.opacity=String(1-f.l/1.7);
+    el.style.fontSize=f.big?"21px":"15px";
+    el.innerHTML="<span style='color:"+f.col+"'>"+f.txt+"</span>";
+  });
+  for(const id in labelDivs)if(!seen.has(id))labelDivs[id].style.display="none";
+}
+/* ---- fx overlay: dotted shot arc, chart grid + coordinates ---- */
+const fxC=$("fx").getContext("2d");
+function drawFx(){
+  const c=fxC;c.clearRect(0,0,1280,800);
+  if(camMode==="chart"){
+    c.strokeStyle="rgba(23,18,28,.20)";c.lineWidth=1;c.setLineDash([5,5]);
+    for(let i=0;i<=8;i++){const a=project(i*(WORLD.w/8),2,0),b2=project(i*(WORLD.w/8),2,WORLD.h);if(a&&b2){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b2.x,b2.y);c.stroke();}}
+    for(let j=0;j<=8;j++){const a=project(0,2,j*(WORLD.h/8)),b2=project(WORLD.w,2,j*(WORLD.h/8));if(a&&b2){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b2.x,b2.y);c.stroke();}}
+    c.setLineDash([]);c.fillStyle="rgba(23,18,28,.8)";c.font="700 14px Georgia,serif";
+    for(let i=0;i<8;i++)for(let j=0;j<8;j++){const pr=project(i*(WORLD.w/8)+26,2,j*(WORLD.h/8)+26);if(pr)c.fillText("ABCDEFGH"[i]+(j+1),pr.x,pr.y);}
+    return;
+  }
+  if(!started||!G||G.over||G.boarding||G.cardsOpen)return;
+  let tgt=null,bd=1e9;
+  const all=G.galleon&&!G.galleon.dead?enemies.concat([G.galleon]):enemies;
+  all.forEach(e=>{if(!e.dead){const d=dist(P.x,P.y,e.x,e.y);if(d<bd){bd=d;tgt=e;}}});
+  if(!tgt||bd>430)return;
+  const aT=Math.atan2(tgt.y-P.y,tgt.x-P.x);
+  const side=Math.abs(norm(aT-(P.h-Math.PI/2)))<Math.abs(norm(aT-(P.h+Math.PI/2)))?"port":"stbd";
+  if(P.rl[side]>0)return;
+  const base=P.h+(side==="port"?-Math.PI/2:Math.PI/2);
+  const [mx,mz]=shipSidePos(P,side,17);
+  c.strokeStyle="rgba(253,246,221,.9)";c.lineWidth=2.5;c.setLineDash([1.5,7]);c.beginPath();
+  let on=false;
+  for(let t=0;t<2.4;t+=0.12){
+    const px=mx+Math.cos(base)*128*t,py=11+37*t-31*t*t,pz=mz+Math.sin(base)*128*t;
+    if(py<0)break;
+    const pr=project(px,py,pz);if(!pr)continue;
+    if(!on){c.moveTo(pr.x,pr.y);on=true;}else c.lineTo(pr.x,pr.y);
+  }
+  c.stroke();c.setLineDash([]);
+}
+/* ---- minimap ---- */
+const miniCtx=$("mini").getContext("2d");
+function drawMini(){
+  const c=miniCtx,W=168,H=104;
+  c.fillStyle="#0d4a5a";c.fillRect(0,0,W,H);
+  const sx=W/WORLD.w,sy=H/WORLD.h;
+  if(G&&G.inked){c.fillStyle="rgba(242,169,59,.20)";
+    G.inked.forEach(k=>{const gx=k%8,gy=Math.floor(k/8);c.fillRect(gx*(W/8),gy*(H/8),W/8,H/8);});}
+  c.fillStyle="#d9b878";
+  ISLANDS.forEach(s=>{c.beginPath();c.arc(s.x*sx,s.y*sy,Math.max(1.6,s.r*sx*0.8),0,TAU);c.fill();});
+  PORTS.forEach(p=>{c.fillStyle=p.made?"#f2a93b":"#fdf6dd";c.fillRect(p.x*sx-2,p.y*sy-2,4,4);});
+  c.fillStyle="#ff6a55";
+  enemies.forEach(e=>{if(!e.dead){c.beginPath();c.arc(e.x*sx,e.y*sy,2.2,0,TAU);c.fill();}});
+  c.save();c.translate(P.x*sx,P.y*sy);c.rotate(P.h);
+  c.fillStyle="#fff";c.beginPath();c.moveTo(5,0);c.lineTo(-3.4,-2.8);c.lineTo(-3.4,2.8);c.closePath();c.fill();c.restore();
+  if(G&&G.treasures){c.fillStyle="#ffd76a";
+    G.treasures.forEach(t=>{if(!t.got){c.beginPath();c.arc(t.x*sx,t.y*sy,2.4,0,TAU);c.fill();}});}
+  c.strokeStyle="rgba(253,246,221,.25)";c.strokeRect(0.5,0.5,W-1,H-1);
+  c.fillStyle="rgba(253,246,221,.85)";c.font="700 7px Georgia,serif";
+  for(let i=0;i<8;i++)c.fillText("ABCDEFGH"[i],4+i*(W/8),8);
+  for(let j=0;j<8;j++)c.fillText(""+(j+1),2,12+j*(H/8));
+}
+/* ---- HUD ---- */
+const stripCache={};
+function setText(id,txt){if(stripCache[id]!==txt){stripCache[id]=txt;const el=$(id);if(el)el.textContent=txt;}}
+function syncHUD(){
+  if(!started)return;
+  const db=G.dayOverride?{day:G.dayOverride,bells:G.bellsOverride}:dayBells();
+  setText("stripL","DAY "+db.day+" \u00B7 "+db.bells+" BELLS");
+  const ci=Math.min(G.commIdx,COMMISSIONS.length-1),cm=COMMISSIONS[ci];
+  setText("stripM",G.commIdx>=COMMISSIONS.length?"ALL COMMISSIONS ANSWERED":(ci<14?"LETTER ":"COMMISSION ")+(G.commIdx+1)+" OF "+COMMISSIONS.length+": "+cm.t+" \u00B7 +"+fmt(cm.reward)+" \u00B7 "+Math.max(0,G.commStartDay+(cm.days||6)-db.day)+" DAYS LEFT");
+  const ri=rankIdx();
+  setText("stripR",RANKS[ri].name+", RANK "+(ri+1)+" OF 7 \u00B7 "+fmt(G.score)+" DOUBLOONS");
+  const rg=curRegion();
+  setText("seaName",rg.name);
+  const seaIdx=REGIONS.indexOf(rg);
+  const col="ABCDEFGH"[clamp(Math.floor(P.x/(WORLD.w/8)),0,7)],row=clamp(Math.floor(P.y/(WORLD.h/8))+1,1,8);
+  setText("miniTxt","SEA "+(seaIdx+1)+" OF 9 \u00B7 SQUARE "+col+row+"\n28 PORTS \u00B7 "+G.portsMade+" MADE\n"+G.inked.size+" OF 64 SQUARES INKED");
+  $("miniTxt").innerHTML="SEA "+(seaIdx+1)+" OF 9 \u00B7 SQUARE "+col+row+"<br>28 PORTS \u00B7 "+G.portsMade+" MADE<br>"+G.inked.size+" OF 64 SQUARES INKED"+(G.treasureNear&&G.treasureNear.d<1100?"<br><span style='color:#b3341f;font-weight:700'>TREASURE "+compassOf(Math.atan2(G.treasureNear.t.y-P.y,G.treasureNear.t.x-P.x))+" "+Math.round(G.treasureNear.d*1.35)+" YD</span>":"");
+  const rel=Math.abs(norm(P.h-wind.dir));
+  const sailName=rel<0.42?"IN IRONS":rel<1.15?"CLOSE HAUL":rel<2.25?"BEAM REACH":"RUNNING FREE";
+  const glass=30.32-(330-Math.max(0,G.storm))/330*1.15;
+  const gTrend=G.storm<110?"FALLING FAST":G.storm<220?"FALLING":"STEADY";
+  $("windTxt").innerHTML="WIND "+compassShort(wind.dir)+" "+Math.round(wind.spd*(G.gust>1?1.4:1))+" KN<br><b>"+sailName+" "+(Math.abs(P.spd)*0.032).toFixed(1)+" KN</b><br>GLASS "+glass.toFixed(2)+" "+gTrend;
+  if(G.galleon&&!G.galleon.dead){const ga=Math.atan2(G.galleon.y-P.y,G.galleon.x-P.x);
+    setText("galTxt","GOLDEN GALLEON \u00B7 BRG "+compassShort(ga)+" "+Math.round(dist(P.x,P.y,G.galleon.x,G.galleon.y)*1.35)+" YD");}
+  else setText("galTxt",G.consort?"CONSORT: THE "+G.consort.ship.toUpperCase():"");
+  $("needle").style.transform="rotate("+Math.round(bearingOf(wind.dir)*180/Math.PI)+"deg)";
+  setText("shGuns",""+P.guns);setText("shSails",""+P.crew.sails);setText("shGunCrew",""+P.crew.guns);setText("shPumps",""+P.crew.pumps);
+  setText("shReload",reloadTime().toFixed(0)+" S");
+  setText("shHeel","x"+multNow()+(Math.abs(P.heel)>0.5?" \u00B7 ON THE RAIL":""));
+  const bar=$("cargoBar");
+  if(bar.dataset.tons!==String(G.cargoTons)){
+    bar.dataset.tons=String(G.cargoTons);bar.innerHTML="";
+    GOODS.forEach(g=>{const n=G.cargo[g.name]||0;if(n>0){const seg=document.createElement("i");seg.style.width=(n/35*100)+"%";seg.style.background=g.col;bar.appendChild(seg);}});
+  }
+  const goodsKinds=GOODS.filter(g=>(G.cargo[g.name]||0)>0).length;
+  setText("cgTons","OF 35 TONS \u00B7 GOODS "+G.cargoTons+" \u00B7 "+goodsKinds+" OF 7");
+  setText("cgGold",P.gold+" BARS");
+  const st=Math.max(0,Math.ceil(G.storm));
+  setText("cgStorm",Math.floor(st/60)+":"+String(st%60).padStart(2,"0"));
+  setText("tCap",G.captainsTaken+" \u00B7 "+G.sunk);setText("tCap",String(G.captainsTaken));
+  setText("tFeat",String(FEATS.filter(f=>G.feats[f.id]).length));
+  setText("tPort",String(G.portsMade));setText("tLet",String(G.commDone));
+  const rt=reloadTime();
+  const gp=$("gpTag"),gs=$("gsTag");
+  if(P.rl.port<=0){gp.textContent="PORT \u00B7 "+P.guns+" READY";gp.className="tag ready";}else{gp.textContent="PORT \u00B7 "+P.rl.port.toFixed(0)+" S";gp.className="tag";}
+  if(P.rl.stbd<=0){gs.textContent="STBD \u00B7 "+P.guns+" READY";gs.className="tag ready";}else{gs.textContent="STBD \u00B7 "+P.rl.stbd.toFixed(0)+" S";gs.className="tag";}
+  $("gpBar").style.width=((1-P.rl.port/rt)*100)+"%";
+  $("gsBar").style.width=((1-P.rl.stbd/rt)*100)+"%";
+  setText("gHull",String(Math.round(P.hull)));$("gHullBar").style.width=P.hull+"%";
+  setText("gSails",String(Math.round(P.sailsHp)));$("gSailsBar").style.width=P.sailsHp+"%";
+  const crewNow=G.boarding?G.boarding.our:24;
+  setText("gCrew",String(crewNow));$("gCrewBar").style.width=(crewNow/24*100)+"%";
+  setText("shShot",SHOTTYPES[G.shotIdx].name+(P.warm>0?" \u00B7 WARM":""));
+  const rph=rollPhase(),inWin=rph>=0.06&&rph<=0.44;
+  setText("shRoll",inWin?"UP-ROLL \u00B7 FIRE x1.25":"DOWN-ROLL");
+  $("rollBar").style.width=(rph*100)+"%";
+  setText("shOff",G.officers.length+" OF 4"+(G.officers.length?" \u00B7 "+OFFICERS[G.officers.length-1].role:""));
+  setText("shPumpRate",Math.round(P.crew.pumps*G.pumpMul)+" T/MIN");
+  let nd=1e9;const all2=G.galleon&&!G.galleon.dead?enemies.concat([G.galleon]):enemies;
+  all2.forEach(e=>{if(!e.dead)nd=Math.min(nd,dist(P.x,P.y,e.x,e.y));});
+  const rb=$("rangeBadge");
+  if(nd<430&&started&&!G.over){rb.textContent="RANGE "+Math.round(nd*1.35)+" YD";rb.style.opacity=1;}else rb.style.opacity=0;
+}
+/* ---- camera ---- */
+function updateCamera(dt){
+  let eye,tgt,fast=false;
+  if(camMode==="title"){
+    const a=performance.now()/9000;
+    eye=[760+Math.cos(a)*430,175,1180+Math.sin(a)*430];tgt=[760,12,1120];
+    camPos=eye;camTgt=tgt;return;
+  }
+  if(camMode==="chart"){camPos=[1650,2620,2140];camTgt=[1650,0,1000];return;}
+  if(camMode==="shot1"){camPos=[1800,50,1348];camTgt=[1790,15,1052];return;}
+  if(camMode==="end"){
+    const a=shotMode?2.2:performance.now()/14000;
+    eye=[P.x+Math.cos(a)*265,118,P.y+Math.sin(a)*265];tgt=[P.x,14,P.y];fast=shotMode;
+  }else if(G.boarding){
+    const e=G.boarding.e,mx=(P.x+e.x)/2,mz=(P.y+e.y)/2,sa=P.h-Math.PI/2+0.55;
+    eye=[mx+Math.cos(sa)*252,72,mz+Math.sin(sa)*252];tgt=[mx,13,mz];fast=false;
+  }else{
+    const back=P.h+Math.PI;
+    eye=[P.x+Math.cos(back)*168,64+Math.abs(P.spd)*0.05,P.y+Math.sin(back)*168];
+    tgt=[P.x+Math.cos(P.h)*72,13,P.y+Math.sin(P.h)*72];
+  }
+  const k=fast?1:1-Math.exp(-dt*3.2);
+  camPos=[lerp(camPos[0],eye[0],k),lerp(camPos[1],eye[1],k),lerp(camPos[2],eye[2],k)];
+  camTgt=[lerp(camTgt[0],tgt[0],k),lerp(camTgt[1],tgt[1],k),lerp(camTgt[2],tgt[2],k)];
+  if(shake>0){camPos[0]+=(Math.random()-0.5)*shake;camPos[1]+=(Math.random()-0.5)*shake*0.6;}
+}
+</script>
+<script>
+/* ================= voyage end ================= */
+function drawVoyChart(){
+  const cv=$("voyChart"),c=cv.getContext("2d"),W=cv.width,H=cv.height;
+  c.fillStyle="#fdf6dd";c.fillRect(0,0,W,H);
+  c.strokeStyle="#d8c690";c.lineWidth=1;
+  for(let i=1;i<4;i++){c.beginPath();c.moveTo(30,10+i*(H-40)/4);c.lineTo(W-8,10+i*(H-40)/4);c.stroke();}
+  const H2=G.hist;if(H2.length<2)return;
+  const maxT=Math.max(60,G.t);
+  function line(get,col,wd){
+    c.strokeStyle=col;c.lineWidth=wd;c.beginPath();
+    H2.forEach((h,i)=>{const x=30+i/(H2.length-1)*(W-44),y=H-24-get(h)*(H-46);i?c.lineTo(x,y):c.moveTo(x,y);});
+    c.stroke();
+  }
+  line(h=>h.spd/185,"#c33b2a",2.2);
+  line(h=>h.heel/0.85,"#0e5f74",1.6);
+  const kc={sunk:"#c33b2a",board:"#7a4b12",post:"#0e5f74",wind:"#888",ground:"#b3541e"};
+  G.events.forEach(ev=>{
+    const x=30+(ev.t/maxT)*(W-44);
+    c.strokeStyle=kc[ev.k]||"#999";c.setLineDash([2,3]);c.beginPath();c.moveTo(x,8);c.lineTo(x,H-22);c.stroke();c.setLineDash([]);
+  });
+  c.fillStyle="#5a4a28";c.font="700 9px Georgia,serif";c.fillText("RED \u00B7 KNOTS UNDER SAIL      TEAL \u00B7 HEEL ON THE RAIL",30,H-8);
+}
+function endGame(win){
+  if(G.over)return;G.win=win;G.over=true;
+  const fs=G.score+plunderWorth()+P.gold*20+(win?Math.round(G.storm)*5:0);
+  G.finalScore=fs;
+  const nb=fs>+(localStorage.getItem("goldwake6_best")||0);
+  if(nb)localStorage.setItem("goldwake6_best",String(fs));
+  $("endTitle").textContent=win?"THE GOLD IS LANDED":(P.hull<=0?"THE GOLDWAKE GOES DOWN":"THE STORM TAKES THE GOLDWAKE");
+  $("endSub").textContent=win?("INTO BANDA NEIRA WITH "+P.gold+" OF 40 GOLD BARS ABOARD")
+    :(P.hull<=0?"HER HULL GAVE OUT IN "+curRegion().name:"OUT OF TIME IN "+curRegion().name+" \u00B7 THE GOLD GOES BACK TO THE DEEP");
+  const rows=[];
+  GOODS.forEach(g=>{const n=G.cargo[g.name]||0;if(n>0)rows.push({n:g.name,t:n,w:n*g.price});});
+  rows.sort((a,b)=>b.t-a.t);
+  let mh=rows.map(r=>"<div class='prow'><span>"+r.n+"</span><span class='dots'></span><span>"+r.t+" T</span><span style='min-width:54px;text-align:right'>"+fmt(r.w)+"</span></div>").join("");
+  mh+="<div class='prow' style='border-top:2px solid #17121c;margin-top:4px;padding-top:4px'><span>GOLD BARS ABOARD</span><span class='dots'></span><span>"+P.gold+"</span><span style='min-width:54px;text-align:right'>"+fmt(P.gold*400)+"</span></div>";
+  $("manifestRows").innerHTML=mh||"<div class='prow'><span>THE HOLD IS EMPTY</span><span class='dots'></span><span>0</span></div>";
+  setText("mWorth",fmt(plunderWorth()));
+  setText("mComm",G.commDone+" OF "+COMMISSIONS.length);
+  setText("mBy",(G.sunk-G.boardWins)+" / "+G.boardWins);
+  const gs=goalsState();
+  $("goalRows").innerHTML=GOALS.map((g,i)=>"<div class='grow2'><span class='"+(gs[i]?"":"miss")+"'>"+(gs[i]?"\u2713":"\u2717")+"</span><span>"+g+"</span></div>").join("");
+  $("factRows").innerHTML=factionRowsHTML();
+  const tiles=[["GOLD INTACT",P.gold+" / 40"],["SHIPS SUNK",G.sunk],["CLEAN TURNS",G.cleanTurns],["GROUNDINGS",G.grounded],
+    ["BROADSIDES FIRED",G.shots],["BALLS ON TARGET",G.hits],["LONGEST SHOT",G.longest+" YD"],["PORTS MADE",G.portsMade+" / "+PORTS.length]];
+  $("statGrid").innerHTML=tiles.map(t=>"<div class='st'><div class='sl'>"+t[0]+"</div><div class='sv'>"+t[1]+"</div></div>").join("");
+  const mx=Math.max(1,...G.legScores);
+  $("legBars").innerHTML=G.legScores.map((s,i)=>"<div class='lb"+(i===2?" r":"")+"'><i style='height:"+Math.max(6,s/mx*42)+"px'></i><span>LEG "+(i+1)+"<br>"+fmt(s)+"</span></div>").join("");
+  let ri=0;RANKS.forEach((r,i)=>{if(fs>=r.at)ri=i;});
+  $("rankRows").innerHTML=RANKS.map((r,i)=>"<div class='rankrow"+(i===ri?" cur":"")+"'><span class='ra'>RANK "+(i+1)+"</span><span>"+r.name+"</span><span>"+fmt(r.at)+"</span></div>").join("");
+  setText("rankNow","RANK "+(ri+1)+" OF 7");
+  setText("featLine","FEATS "+FEATS.filter(f=>G.feats[f.id]).length+" OF 12");
+  setText("finalScore",fmt(fs));
+  $("grade").textContent=fs>=26000?"S":fs>=19000?"A":fs>=13000?"B":fs>=7000?"C":fs>=3000?"D":"F";
+  $("newBest").style.display=nb?"inline-block":"none";
+  const db=G.dayOverride?{day:G.dayOverride}:dayBells();
+  const st=Math.max(0,Math.ceil(G.storm));
+  setText("endStrip","VOYAGE: DAY "+db.day+" \u00B7 "+G.sunk+" PRIZES \u00B7 "+G.portsMade+" OF "+PORTS.length+" PORTS MADE \u00B7 "+G.commDone+" OF "+COMMISSIONS.length+" COMMISSIONS DONE \u00B7 "+G.inked.size+" OF 64 SQUARES INKED \u00B7 CREW 24 / 24 \u00B7 TIME LEFT "+Math.floor(st/60)+":"+String(st%60).padStart(2,"0"));
+  camMode="end";
+  $("endOv").classList.remove("hidden");
+  drawVoyChart();
+}
+/* ================= dossier shots ================= */
+function hideChrome(){["strip","botRow","miniPanel","compPanel","help"].forEach(id=>$(id).classList.add("hidden"));}
+function stageEnemy(kind,capIdx,x,y,h){
+  const isLord=capIdx>=CAPTAINS.length;
+  const cap=isLord?SEALORDS[(capIdx-CAPTAINS.length)%SEALORDS.length]:CAPTAINS[capIdx];
+  const rankTxt=isLord?("SEA LORD "+(capIdx-CAPTAINS.length+1)+" OF "+SEALORDS.length):("CAPTAIN "+(capIdx+1)+" OF "+CAPTAINS.length);
+  const e=Object.assign(makeEnemy(cap,isLord,rankTxt),{x:x,y:y,h:h,fireT:9,flee:0,dead:false,sinkT:0,capIdx:capIdx,rl:9});
+  enemies.push(e);return e;
+}
+function runShot(n){
+  shotMode=true;newGame();started=true;$("titleScr").classList.add("hidden");
+  if(n===1){
+    G.t=197.5;G.storm=134;G.commStartDay=5;G.score=12480;G.legScores=[5200,4380,2900];G.postsCalled=2;
+    POSTS[0].visited=POSTS[1].visited=true;
+    G.sunk=2;G.captainsTaken=2;G.boardWins=1;G.portsMade=6;G.commIdx=5;G.commDone=5;
+    G.dist=9.8;G.maxMult=8;G.shots=14;G.hits=31;G.longest=410;G.cleanTurns=4;
+    G.cargo={NUTMEG:6,MACE:4,CLOVES:4,PEPPER:3,SILK:2,"SALT PORK":3};G.cargoTons=22;
+    ["blood","prize","sharp","dead","ports"].forEach(id=>G.feats[id]=1);
+    PORTS.forEach((p,i)=>{if(i<6)p.made=true;});
+    G.dayOverride=9;G.bellsOverride=6;
+    P.gold=34;P.hull=88;P.guns=4;P.x=1900;P.y=1000;P.h=1.2;P.spd=172;P.sail=1;P.heel=0.42;
+    wind.dir=2.36;wind.spd=14;
+    const e=stageEnemy("voc",2,1686,1082,1.2);e.hull=61;
+    vrng=mulberry(5001);
+    fire("stbd");
+    for(let s=0;s<9;s++)for(const bl of balls){bl.vy-=62*0.045;bl.x+=bl.vx*0.045;bl.y+=bl.vy*0.045;bl.z+=bl.vz*0.045;}
+    puff(e.x,14,e.y,"#ffb070",8,3,12,9,0.8);
+    puff(1830,12,1040,"#e9e2d2",6,3,9,4,1.1);
+    camMode="shot1";
+    $("coverOv").classList.remove("hidden");
+    setText("featsLine","FEATS SEALED 5 OF 12 \u00B7 FIRST BLOOD \u00B7 PRIZE TAKEN \u00B7 SHARPSHOOTER \u00B7 DEAD EYE \u00B7 SIX PORTS");
+    G.fact=[-20,45,30,35];G.officers=[0,1,2];G.shotIdx=0;P.warm=1.8;
+    G.inked=new Set([27,28,35,36,20,21,29,37,43,44,45,34,26,18,42,50,51,52,33,41,49,57,25]);
+    G.treasures.forEach((t,i)=>{if(i<2)t.got=true;});G.treasuresFound=2;
+  }
+  if(n===2){
+    G.score=12480;G.portsMade=6;G.commIdx=5;G.commDone=5;
+    PORTS.forEach((p,i)=>{if(i<6)p.made=true;});
+    P.x=2050;P.y=1120;P.h=1.2;P.sail=1;P.spd=150;P.heel=0.3;
+    wind.dir=2.36;wind.spd=14;
+    camMode="chart";
+    hideChrome();
+    $("chartOv").classList.remove("hidden");
+    $("bigNums").innerHTML=
+      "<div class='bn'><div class='n'>28</div><div class='l'>PORTS</div></div>"+
+      "<div class='bn'><div class='n'>144</div><div class='l'>ISLES</div></div>"+
+      "<div class='bn'><div class='n'>78</div><div class='l'>COMMISSIONS</div></div>"+
+      "<div class='bn'><div class='n'>12</div><div class='l'>SHIP CLASSES</div></div>"+
+      "<div class='bn'><div class='n'><em>18</em></div><div class='l'>HUNTERS WANTED</div></div>"+
+      "<div class='bn'><div class='n'>6</div><div class='l'>SHOT TYPES</div></div>";
+    $("watersRows").innerHTML=REGIONS.map((r,i)=>{
+      const cnt=PORTS.filter(p=>p.region===i).length;
+      return "<div class='wrow'><span>"+r.name+"</span><span>"+(cnt?cnt+" PORTS":"OPEN WATER")+"</span></div>";
+    }).join("");
+    layoutWanted();
+    const wAnch=[[2350,650],[2150,1250],[1100,1450],[850,1600],[2500,450],[1950,500],[1850,300],[1500,1550],[750,350]];
+    $("windArrows").innerHTML=REGIONS.map((r,i)=>{
+      const a=wAnch[i],pr=project(a[0],30,a[1]);if(!pr)return "";
+      const deg=Math.round(((wind.dir+i*0.35+Math.PI/2+TAU)%TAU)*180/Math.PI);
+      return "<div class='warrow' style='left:"+pr.x+"px;top:"+pr.y+"px'><div class='wa' style='transform:rotate("+deg+"deg)'>&#10148;</div><div class='wl'>"+r.name+"<br>"+r.tag+"</div></div>";
+    }).join("");
+    if(G.galleon){const gb2=Math.round(((Math.atan2(G.galleon.y-P.y,G.galleon.x-P.x)+Math.PI/2+TAU)%TAU)*180/Math.PI);
+      const gp=project(G.galleon.x,60,G.galleon.y);
+      if(gp){const gt=$("galleonTag");gt.classList.remove("hidden");
+        gt.style.left=(gp.x-85)+"px";gt.style.top=(gp.y-130)+"px";
+        gt.innerHTML="<div class='gt'>THE GOLDEN GALLEON</div>OF TIDORE \u00B7 FULL OF NUTMEG<br>BEARING "+gb2+"&deg; \u00B7 "+Math.round(dist(P.x,P.y,G.galleon.x,G.galleon.y)*1.35)+" YD<br>PRIZE 2,500";}}
+  }
+  if(n===3){
+    G.t=42;G.storm=288;G.score=3480;G.legScores=[1900,1580,0];G.postsCalled=1;POSTS[0].visited=true;
+    P.gold=40;P.hull=92;P.x=1500;P.y=900;P.h=-0.7;P.spd=0;P.sail=0.6;P.heel=0.1;
+    wind.dir=0.2;wind.spd=11;
+    const e=stageEnemy("voc",6,0,0,-0.7);
+    e.x=P.x+Math.cos(P.h+Math.PI/2)*36;e.y=P.y+Math.sin(P.h+Math.PI/2)*36;e.h=P.h;
+    hideChrome();
+    startBoarding(e);
+    e.crew=57;e.grapeHits=3;G.boarding.her=57;G.shotIdx=2;
+    vrng=mulberry(777);
+    boardChoice(0);boardChoice(2);
+    syncBoard();
+    e.x+=Math.cos(P.h)*24;e.y+=Math.sin(P.h)*24;
+    camMode="chase";
+  }
+  if(n===4){
+    G.score=26500;G.legScores=[5200,4380,2900];G.sunk=4;G.boardWins=1;G.captainsTaken=2;G.portsMade=7;
+    G.commDone=11;G.commIdx=11;G.postsCalled=2;G.cleanTurns=5;G.grounded=0;G.dist=13.4;G.maxMult=8;
+    G.shots=21;G.hits=17;G.longest=428;G.t=288;G.storm=193;
+    G.cargo={NUTMEG:6,MACE:4,CLOVES:4,PEPPER:3,SILK:2,"SALT PORK":3};G.cargoTons=22;
+    PORTS.forEach((p,i)=>{if(i<7)p.made=true;});
+    POSTS[0].visited=POSTS[1].visited=true;
+    ["blood","prize","sharp","dead","turn","ports","laden","dread","rail"].forEach(id=>G.feats[id]=1);
+    G.fact=[-20,45,30,35];G.officers=[0,1];
+    G.inked=new Set([27,28,35,36,20,21,29,37,43,44,45,34,26,18,42,50,51,52,33,41,49,57,25]);
+    G.treasures.forEach((t,i)=>{if(i<2)t.got=true;});G.treasuresFound=2;
+    P.gold=34;P.hull=84;P.x=1500;P.y=900;P.h=-0.7;P.spd=0;P.sail=0.5;P.heel=0.1;
+    wind.dir=0.2;wind.spd=11;
+    const e=stageEnemy("voc",6,P.x+Math.cos(P.h+Math.PI/2)*36,P.y+Math.sin(P.h+Math.PI/2)*36,P.h);
+    e.dead=true;
+    hideChrome();
+    G.pendingPrize=e;
+    openPrize(e);
+    setText("prizeScore","30,408");
+    $("grade2").textContent="S";
+    camMode="chase";
+  }
+  updateCamera(1);
+  render(2350);render(2350);
+  window.__shotReady=true;
+}
+function layoutWanted(){
+  updateCamera(1);
+  viewM=mLook(camPos,camTgt,[0,1,0]);
+  const spots=[{cap:6,ax:2410,ay:1080,dx:-150,dy:-190},{cap:5,ax:2150,ay:700,dx:-215,dy:-60},{cap:0,ax:900,ay:1560,dx:-140,dy:-180}];
+  $("wantedBox").innerHTML=spots.map(s=>{
+    const c=CAPTAINS[s.cap],pr=project(s.ax,30,s.ay);
+    const x=pr?pr.x+s.dx:0,y=pr?pr.y+s.dy:0;
+    return "<div class='wanted' style='left:"+x+"px;top:"+y+"px'><div class='wlab'>WANTED</div><div class='wname'>"+c.name.split(" ").slice(-1)[0].toUpperCase()+"</div>"+
+      "<div class='wsub'>"+c.name.toUpperCase()+"<br>THE "+c.ship.toUpperCase()+" \u00B7 "+c.kind.toUpperCase()+"</div>"+
+      "<div class='wbounty'>"+fmt(c.bounty)+"</div></div>";
+  }).join("");
+}
+window.GOLDWAKE={runShot:runShot};
+window.__gw={get G(){return G;},get P(){return P;},get enemies(){return enemies;},
+  fire:fire,boardChoice:boardChoice,startBoarding:startBoarding,prizePick:prizePick,digTreasure:digTreasure,
+  cycleShot:cycleShot,update:update,stageEnemy:stageEnemy,spawnEnemy:spawnEnemy,newGame:newGame,
+  SHOTTYPES:SHOTTYPES,COMMISSIONS:COMMISSIONS,PORTS:PORTS,REGIONS:REGIONS,CAPTAINS:CAPTAINS,
+  SEALORDS:SEALORDS,SHIPCLASSES:SHIPCLASSES,TREASURES:TREASURES,ISLANDS:ISLANDS};
+if(new URLSearchParams(location.search).get("test")==="1"){
+  window.addEventListener("load",()=>{
+    const R=[];const ok=(n,c)=>R.push((c?"PASS":"FAIL")+" "+n);
+    try{
+      newGame();started=true;$("titleScr").classList.add("hidden");camMode="chase";
+      P.x=1650;P.y=1000;P.h=1.2;P.sail=1;
+      const bx=P.x+Math.cos(P.h+Math.PI/2)*150,bz=P.y+Math.sin(P.h+Math.PI/2)*150;
+      const e1=stageEnemy("pirate",1,bx,bz,0);
+      G.shotIdx=0;fire("stbd");ok("round shot fires",P.rl.stbd>0);
+      P.rl.stbd=0;G.shotIdx=1;const s0=e1.sails;fire("stbd");ok("chain shot cuts sails",e1.sails<s0);
+      P.rl.stbd=0;G.shotIdx=2;const c0=e1.crew;fire("stbd");ok("grape shot cuts crew",e1.crew<c0);
+      e1.x=P.x+Math.cos(P.h-Math.PI/2)*150;e1.y=P.y+Math.sin(P.h-Math.PI/2)*150;
+      P.rl.port=0;G.shotIdx=4;const b0=e1.burn||0;fire("port");ok("fire pots set her burning",(e1.burn||0)>b0||e1.dead);
+      G.commIdx=18;const sc0=G.score;G.dist=99;checkCommissions();ok("procedural commission answers",G.score>sc0);
+      const tr=G.treasures[0];P.x=tr.x+40;P.y=tr.y;for(let i=0;i<10;i++)update(0.1);
+      digTreasure();ok("treasure raised by bearings",tr.got===true&&G.treasuresFound>=1);
+      const e2=stageEnemy("voc",6,P.x+90,P.y,P.h);e2.hull=40;e2.crew=3;e2.grapeHits=2;
+      startBoarding(e2);ok("boarding opens",!!G.boarding);
+      ok("grape line written",$("boardGrape").textContent.indexOf("GRAPE")===0);
+      let guard=0;while(G.boarding&&!G.boarding.done&&guard++<12)boardChoice(guard%3);
+      ok("boarding resolves to a prize",!!G.pendingPrize);
+      for(let i=0;i<40;i++)update(0.1);
+      ok("prize screen opens",G.prizeOpen===true&&!$("prizeOv").classList.contains("hidden"));
+      prizePick(3);ok("consort chosen and sails",!!G.consort);
+      ok("prize screen closes",G.prizeOpen===false);
+    }catch(err){R.push("ERROR "+(err&&err.message));}
+    window.__testResults=R;
+    const d=document.createElement("div");d.id="testOut";d.textContent=R.join("\n");document.body.appendChild(d);
+  });
+}
+/* ================= input & boot ================= */
+let touchTurn=0;
+function startGame(){
+  if(started)return;started=true;$("titleScr").classList.add("hidden");
+  camMode="chase";
+  toast("MAKE FOR THE FIRST POST, CAPTAIN");
+}
+function restart(){
+  newGame();vrng=mulberry((Math.random()*1e9)|0);
+  $("endOv").classList.add("hidden");$("boardPanel").classList.add("hidden");$("portPanel").classList.add("hidden");$("prizeOv").classList.add("hidden");
+  started=true;camMode="chase";$("titleScr").classList.add("hidden");
+}
+document.addEventListener("keydown",e=>{
+  keys[e.code]=true;
+  if(!started&&(e.code==="Enter"||e.code==="Space")){startGame();return;}
+  if(e.code==="KeyQ")fire("port");
+  if(e.code==="KeyE")fire("stbd");
+  if(e.code==="KeyB")bribe();
+  if(e.code==="KeyG")jettison();
+  if(e.code==="KeyF"&&promptEnemy)startBoarding(promptEnemy);
+  if(G.prizeOpen){
+    if(e.code==="Enter")prizePick(0);
+    if(e.code==="KeyT")prizePick(1);
+    if(e.code==="KeyK")prizePick(2);
+    if(e.code==="KeyO")prizePick(3);
+  }else{
+    if(e.code==="KeyT")cycleShot();
+    if(e.code==="KeyX")digTreasure();
+  }
+  if(e.code==="KeyR"&&G.over)restart();
+  if(G.boarding&&!G.boarding.done){
+    if(e.code==="Digit1")boardChoice(0);
+    if(e.code==="Digit2")boardChoice(1);
+    if(e.code==="Digit3")boardChoice(2);
+  }else if(G.cardsOpen){
+    if(e.code==="Digit1")pickCard(0);
+    if(e.code==="Digit2")pickCard(1);
+    if(e.code==="Digit3")pickCard(2);
+  }
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
+});
+document.addEventListener("keyup",e=>{keys[e.code]=false;});
+document.querySelectorAll(".pbtn[data-pz]").forEach(b=>b.addEventListener("click",()=>prizePick(parseInt(b.dataset.pz))));
+$("sailBtn").addEventListener("click",startGame);
+$("againBtn").addEventListener("click",restart);
+document.querySelectorAll(".bbtn[data-bm]").forEach(b=>{
+  b.addEventListener("click",()=>{document.querySelectorAll(".bbtn[data-bm]").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");boardChoice(+b.dataset.bm);});
+});
+function bindTouch(k,down,up){
+  const el=document.querySelector('#touch button[data-k="'+k+'"]');
+  if(!el)return;
+  el.addEventListener("touchstart",e=>{e.preventDefault();down();},{passive:false});
+  el.addEventListener("touchend",e=>{e.preventDefault();if(up)up();},{passive:false});
+  el.addEventListener("mousedown",down);el.addEventListener("mouseup",()=>{if(up)up();});
+}
+bindTouch("left",()=>{touchTurn=-1;},()=>{touchTurn=0;});
+bindTouch("right",()=>{touchTurn=1;},()=>{touchTurn=0;});
+bindTouch("sail",()=>{P.sail=P.sail>0.5?0.35:1;});
+bindTouch("fire",()=>{if(P.rl.port<=0)fire("port");else fire("stbd");});
+bindTouch("board",()=>{if(G.boarding&&!G.boarding.done)boardChoice(0);else if(promptEnemy)startBoarding(promptEnemy);});
+function fit(){
+  const s=Math.min(innerWidth/1280,innerHeight/800);
+  const fx=(innerWidth-1280*s)/2, fy=(innerHeight-800*s)/2;
+  $("scaler").style.transform="translate("+fx+"px,"+fy+"px) scale("+s+")";
+}
+addEventListener("resize",fit);fit();
+const shotParam=new URLSearchParams(location.search).get("shot");
+newGame();
+if(shotParam){runShot(+shotParam);}
+else{
+  camMode="title";started=false;
+  let last=performance.now();
+  function loop(now){
+    const dt=Math.min(0.05,(now-last)/1000);last=now;
+    if(started&&!G.over)update(dt);
+    else{ /* idle world: drift particles & balls */
+      for(const pt of parts){pt.l+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.z+=pt.vz*dt;}
+      parts=parts.filter(p=>p.l<p.max);
+      for(const f of floaters)f.l+=dt;floaters=floaters.filter(f=>f.l<1.7);
+    }
+    updateCamera(dt);
+    render(now);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
