@@ -15,17 +15,19 @@ that never stops.
 ## The run — v7, the whole sea widened
 
 - **28 named ports** across **9 living waters**, from Ambon to Banda Neira —
-  and **92 isles** scattered deterministically between them, every pair of
-  isles keeping at least 72 units of open water between their shores (v7.1:
-  the sea was re-scattered sparser after a playtest found 144 isles too
-  crowded to sail, and the ship hulls were sealed and dressed — see
-  REPORT-v71.md)
+  and **144 isles** scattered deterministically between them in a sea widened
+  ×1.4 (4,620 × 2,730), every pair of isles keeping at least 72 units of open
+  water between their shores (v7.2: the full count restored without the
+  crowding — see REPORT-v72.md; v7.1's sealed hulls and detailing sail on)
 - **12 named captains** with bounties (500–1,200 doubloons), then **6 sea lords**
   (2,200–3,500) once the captains are spent
 - **12 ship classes**, from a 44-hull perahu mayang to the sea lords' war jong
 - **6 shot types** with distinct mechanics — round, chain (sails), grape (crew),
   swivel (fast), fire pots (burning), long guns (range) — chosen with **T**,
-  timed to the **roll timer**: fire on the up-roll for ×1.25
+  timed to the **roll timer**: fire on the up-roll for ×1.25. Every broadside
+  paints its flight in the air as a bold dotted arc — linked golden rings for
+  chain shot, dark iron for round shot — ending at a red target marker where
+  the shot falls
 - **78 commissions**: 14 letters of commission, then 64 procedural orders,
   each with a deadline in days
 - **6 treasures** raised by their bearings (**X** when the chart sings near)

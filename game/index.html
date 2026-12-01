@@ -270,7 +270,7 @@
     <div id="galleonTag" class="hidden"></div>
     <div id="wantedBox"></div>
     <div id="bigNums"></div>
-    <div id="capStrip">28 PORTS &middot; 92 ISLES &middot; 9 WATERS &middot; 78 COMMISSIONS &middot; 6 SHOT TYPES &middot; 12 SHIP CLASSES &middot; 12 NAMED CAPTAINS &middot; 6 SEA LORDS &middot; 6 TREASURE CHARTS BY BEARINGS &middot; 4 OFFICERS &middot; 4 POWERS</div>
+    <div id="capStrip">28 PORTS &middot; 144 ISLES &middot; 9 WATERS &middot; 78 COMMISSIONS &middot; 6 SHOT TYPES &middot; 12 SHIP CLASSES &middot; 12 NAMED CAPTAINS &middot; 6 SEA LORDS &middot; 6 TREASURE CHARTS BY BEARINGS &middot; 4 OFFICERS &middot; 4 POWERS</div>
   </div>
 
   <div id="portPanel" class="panel hidden">
@@ -381,10 +381,10 @@
     <h1>GOLDWAKE</h1>
     <h2>THE BANDA RUN &middot; BANDA SEA 1667 &middot; IN FULL 3D</h2>
     <div class="panel" id="titleCard">
-      <p><b>The mission:</b> carry <b>40 bars of gold</b> — cargo and ballast in one — across a 3D sea of <b>28 ports and 92 isles</b> in nine living waters to <b>Banda Neira</b> before the storm closes in. Fight or board the twelve captains and six sea lords who hunt you, answer 78 commissions in order, raise six treasures by their bearings, and climb seven ranks of notoriety.</p>
+      <p><b>The mission:</b> carry <b>40 bars of gold</b> — cargo and ballast in one — across a 3D sea of <b>28 ports and 144 isles</b> in nine living waters to <b>Banda Neira</b> before the storm closes in. Fight or board the twelve captains and six sea lords who hunt you, answer 78 commissions in order, raise six treasures by their bearings, and climb seven ranks of notoriety.</p>
       <div class="cols">
         <div><b>SAIL</b><br>W/S sails &middot; A/D rudder<br>Q/E broadsides &middot; T shot<br>F board &middot; X treasure<br>B bribe 6 gold &middot; G jettison</div>
-        <div><b>THE SEA</b><br>28 ports &middot; 92 isles &middot; 9 waters<br>12 captains &middot; 6 sea lords<br>12 ship classes &middot; 6 shot types<br>78 commissions &middot; 4 officers</div>
+        <div><b>THE SEA</b><br>28 ports &middot; 144 isles &middot; 9 waters<br>12 captains &middot; 6 sea lords<br>12 ship classes &middot; 6 shot types<br>78 commissions &middot; 4 officers</div>
         <div><b>BEWARE</b><br>Every water has a temper:<br>fog, tides, squalls, ash and<br>swell all sail against you.</div>
       </div>
     </div>
@@ -410,25 +410,25 @@ let vrng=mulberry(1234567);
 const $=id=>document.getElementById(id);
 
 /* ================= world data (GOLDWAKE v5 content, carried whole) ================= */
-const WORLD={w:3300,h:1950};
-const START={x:260,y:1560}, PORT={x:3000,y:300,r:95};
+const WORLD={w:4620,h:2730};
+const START={x:364,y:2184}, PORT={x:4200,y:420,r:133};
 const POSTS=[
-  {x:1250,y:1150,name:"AMBALAU",visited:false},
-  {x:2150,y:700,name:"WAIGEO",visited:false}
+  {x:1750,y:1610,name:"AMBALAU",visited:false},
+  {x:3010,y:980,name:"WAIGEO",visited:false}
 ];
 const ISLANDS=[
-  {x:620,y:1050,r:120,name:"Pisang",cat:"ISLAND",seed:11},
-  {x:1050,y:620,r:95,name:"Batu Hitam",cat:"ROCK",seed:22},
-  {x:1420,y:1330,r:130,name:"Pulau Ai",cat:"ISLAND",seed:33},
-  {x:1720,y:1080,r:100,name:"Hatta",cat:"ISLAND",seed:44},
-  {x:1980,y:1500,r:110,name:"Pasir Timbul",cat:"SANDBAR",seed:55},
-  {x:2380,y:1150,r:90,name:"Karang Ular",cat:"CORAL REEF",seed:66},
-  {x:2620,y:760,r:105,name:"Batu Pecah",cat:"ROCK",seed:77},
-  {x:1480,y:420,r:85,name:"Pulau Kecil",cat:"ISLET",seed:88},
-  {x:880,y:1620,r:115,name:"Karang Dalam",cat:"CORAL REEF",seed:99},
-  {x:2250,y:290,r:80,name:"Batu Gajah",cat:"ROCK",seed:111},
-  {x:2850,y:1450,r:120,name:"Pulau Run",cat:"ISLAND",seed:122},
-  {x:420,y:480,r:90,name:"Gosong",cat:"SANDBAR",seed:133}
+  {x:868,y:1470,r:168,name:"Pisang",cat:"ISLAND",seed:11},
+  {x:1470,y:868,r:133,name:"Batu Hitam",cat:"ROCK",seed:22},
+  {x:1988,y:1862,r:182,name:"Pulau Ai",cat:"ISLAND",seed:33},
+  {x:2408,y:1512,r:140,name:"Hatta",cat:"ISLAND",seed:44},
+  {x:2772,y:2100,r:154,name:"Pasir Timbul",cat:"SANDBAR",seed:55},
+  {x:3332,y:1610,r:126,name:"Karang Ular",cat:"CORAL REEF",seed:66},
+  {x:3668,y:1064,r:147,name:"Batu Pecah",cat:"ROCK",seed:77},
+  {x:2072,y:588,r:119,name:"Pulau Kecil",cat:"ISLET",seed:88},
+  {x:1232,y:2268,r:161,name:"Karang Dalam",cat:"CORAL REEF",seed:99},
+  {x:3150,y:406,r:112,name:"Batu Gajah",cat:"ROCK",seed:111},
+  {x:3990,y:2030,r:168,name:"Pulau Run",cat:"ISLAND",seed:122},
+  {x:588,y:672,r:126,name:"Gosong",cat:"SANDBAR",seed:133}
 ];
 const GOALS=["Arrive at Banda Neira","Deliver at least 30 gold bars intact","Sink 2 ships","Call at 2 trading posts","No grounding on the reefs","Arrive before the storm"];
 const CARDS=[
@@ -443,16 +443,16 @@ const CARDS=[
   {t:"THE LONG GLASS",icon:"\u2316",d:"Enemy sails sighted far off on the horizon.",cost:6,fn:()=>{G.sightMul=1.6;}}
 ];
 const PORTS=[
-  {name:"AMBON",x:430,y:430,region:0},{name:"BURU ROADS",x:900,y:1560,region:3},{name:"AMBALAU",x:1250,y:1150,region:1},
-  {name:"PULAU AI",x:1450,y:1260,region:1},{name:"HATTA",x:1750,y:1010,region:0},{name:"SERAM",x:2010,y:1430,region:2},
-  {name:"WAIGEO",x:2150,y:700,region:0},{name:"ROZENGAIN",x:2410,y:1080,region:0},{name:"PULAU RUN",x:2830,y:1380,region:2},
-  {name:"ALOR",x:250,y:1150,region:2},{name:"FLORES BAY",x:300,y:750,region:7},{name:"TIMOR ROADS",x:700,y:250,region:8},
-  {name:"WETAR",x:620,y:1750,region:3},{name:"MOA",x:1150,y:1750,region:3},{name:"SAWU",x:1150,y:300,region:8},
-  {name:"MENADO",x:1100,y:900,region:4},{name:"GORONTALO",x:1550,y:750,region:4},{name:"ROTE",x:1650,y:250,region:6},
-  {name:"TANIMBAR",x:1750,y:1750,region:6},{name:"BACAN",x:1950,y:450,region:5},{name:"SUMBA ROADS",x:2050,y:150,region:8},
-  {name:"OBI ROADS",x:2300,y:1450,region:2},{name:"MOROTAI",x:2650,y:250,region:0},{name:"ARU ROADS",x:2650,y:1700,region:7},
-  {name:"HALMAHERA",x:2950,y:700,region:0},{name:"KAI BESAR",x:3050,y:1750,region:8},{name:"TERNATE",x:3100,y:1150,region:1},
-  {name:"BANDA NEIRA",x:3000,y:300,region:4}
+  {name:"AMBON",x:602,y:602,region:0},{name:"BURU ROADS",x:1260,y:2184,region:3},{name:"AMBALAU",x:1750,y:1610,region:1},
+  {name:"PULAU AI",x:2030,y:1764,region:1},{name:"HATTA",x:2450,y:1414,region:0},{name:"SERAM",x:2814,y:2002,region:2},
+  {name:"WAIGEO",x:3010,y:980,region:0},{name:"ROZENGAIN",x:3374,y:1512,region:0},{name:"PULAU RUN",x:3962,y:1932,region:2},
+  {name:"ALOR",x:350,y:1610,region:2},{name:"FLORES BAY",x:420,y:1050,region:7},{name:"TIMOR ROADS",x:980,y:350,region:8},
+  {name:"WETAR",x:868,y:2450,region:3},{name:"MOA",x:1610,y:2450,region:3},{name:"SAWU",x:1610,y:420,region:8},
+  {name:"MENADO",x:1540,y:1260,region:4},{name:"GORONTALO",x:2170,y:1050,region:4},{name:"ROTE",x:2310,y:350,region:6},
+  {name:"TANIMBAR",x:2450,y:2450,region:6},{name:"BACAN",x:2730,y:630,region:5},{name:"SUMBA ROADS",x:2870,y:210,region:8},
+  {name:"OBI ROADS",x:3220,y:2030,region:2},{name:"MOROTAI",x:3710,y:350,region:0},{name:"ARU ROADS",x:3710,y:2380,region:7},
+  {name:"HALMAHERA",x:4130,y:980,region:0},{name:"KAI BESAR",x:4270,y:2450,region:8},{name:"TERNATE",x:4340,y:1610,region:1},
+  {name:"BANDA NEIRA",x:4200,y:420,region:4}
 ];
 const CAPTAINS=[
   {name:"Black Tom Renswoude",kind:"voc",ship:"Zeelandia",bounty:900,cls:8},
@@ -510,29 +510,31 @@ const SHOTTYPES=[
   {id:"long",name:"LONG GUNS",dmg:1.15,rl:1.40,range:385,balls:2,sails:0,crew:0,burn:0,longMul:1.60}
 ];
 const TREASURES=[
-  {name:"THE TIDORE STRONGBOX",x:1980,y:1560,worth:900},
-  {name:"THE DROWNED PAYCHEST",x:420,y:560,worth:750},
-  {name:"THE PEARL CASKET OF WAIGEO",x:2260,y:640,worth:1100},
-  {name:"THE JESUIT SILVER",x:1050,y:700,worth:800},
-  {name:"THE RAJA'S WAR CHEST",x:2900,y:1520,worth:1300},
-  {name:"THE LOST NUTMEG LEDGER",x:1500,y:350,worth:650}
+  {name:"THE TIDORE STRONGBOX",x:2772,y:2184,worth:900},
+  {name:"THE DROWNED PAYCHEST",x:588,y:784,worth:750},
+  {name:"THE PEARL CASKET OF WAIGEO",x:3164,y:896,worth:1100},
+  {name:"THE JESUIT SILVER",x:1470,y:980,worth:800},
+  {name:"THE RAJA'S WAR CHEST",x:4060,y:2128,worth:1300},
+  {name:"THE LOST NUTMEG LEDGER",x:2100,y:490,worth:650}
 ];
-/* ---- procedural isles: 80 more, deterministic scatter (total isles 92) ----
-   v7.1 open-water rule (Cio's playtest: the 144-isle sea was too crowded to sail):
-   every pair of isles keeps at least 72 units of open water between their shores,
-   scattered isles are smaller (r 22-48), and the water around the start, the
-   destination and every treasure stays clear, so a ship can sail anywhere. */
+/* ---- procedural isles: 132 more, deterministic scatter (total isles 144) ----
+   v7.2 wide-sea rule (Cio's order: 144 isles again, but never crowded): the world
+   box grew x1.4 in both axes (4620 x 2730) so the v7.1 spacing law still holds at
+   the full count - every pair of isles keeps at least 72 units of open water
+   between their shores, scattered isles stay small (r 22-48), and the water around
+   the start, the destination and every treasure stays clear, so a ship can sail
+   anywhere. */
 {
   const irng=mulberry(987123);
   const used=new Set(ISLANDS.map(s2=>s2.name));
   const PRE=["Aru","Bara","Cina","Damar","Eka","Fani","Gita","Halm","Ira","Jala","Kaba","Lima","Moa","Nila","Obi","Pala","Raja","Sela","Tala","Uma","Weda","Yam","Zeta","Nusa","Piru","Sawa","Tifu","Wama","Lela","Kisu"];
   const CATS=["ISLAND","ROCK","ISLET","SANDBAR","CORAL REEF"];
   let guard=0;
-  while(ISLANDS.length<92&&guard++<8000){
-    const x=120+irng()*3060,y=120+irng()*1710,r=22+irng()*26;
-    if(dist(x,y,START.x,START.y)<260||dist(x,y,PORT.x,PORT.y)<260)continue;
-    if(PORTS.some(pp=>dist(x,y,pp.x,pp.y)<185))continue;
-    if(TREASURES.some(tt=>dist(x,y,tt.x,tt.y)<170))continue;
+  while(ISLANDS.length<144&&guard++<40000){
+    const x=120+irng()*(WORLD.w-240),y=120+irng()*(WORLD.h-240),r=22+irng()*26;
+    if(dist(x,y,START.x,START.y)<364||dist(x,y,PORT.x,PORT.y)<364)continue;
+    if(PORTS.some(pp=>dist(x,y,pp.x,pp.y)<259))continue;
+    if(TREASURES.some(tt=>dist(x,y,tt.x,tt.y)<238))continue;
     if(ISLANDS.some(ss=>dist(x,y,ss.x,ss.y)<ss.r+r+72))continue;
     const cat=CATS[ISLANDS.length%5];
     let nm="",tr=0;
@@ -621,7 +623,7 @@ const compassOf=a=>COMPASS[Math.round(bearingOf(a)/(Math.PI/4))%8];
 const compassShort=a=>["N","NE","E","SE","S","SW","W","NW"][Math.round(bearingOf(a)/(Math.PI/4))%8];
 
 /* ================= state ================= */
-let G,P,wind,enemies=[],balls=[],parts=[],keys={},toastT=0,radioT=0,shake=0,shotMode=false,started=false;
+let G,P,wind,enemies=[],balls=[],shotFx=[],parts=[],keys={},toastT=0,radioT=0,shake=0,shotMode=false,started=false;
 let best=0; try{best=+localStorage.getItem("goldwake-best")||0;}catch(e){}
 function storeBest(){try{localStorage.setItem("goldwake-best",""+Math.round(G.best));}catch(e){}
 }
@@ -642,7 +644,7 @@ function newGame(){
   P={x:START.x,y:START.y,h:-0.9,spd:0,sail:0.8,heel:0,hull:100,flood:0,gold:40,guns:3,sailsHp:100,
      crew:{sails:10,guns:8,pumps:6},rl:{port:0,stbd:0},flashP:0,flashS:0,stuck:0,warm:0};
   wind={dir:0.35,spd:12,next:16};
-  enemies=[];balls=[];parts=[];
+  enemies=[];balls=[];shotFx=[];parts=[];
   spawnGalleon();
   POSTS.forEach(p=>p.visited=false);
   PORTS.forEach(p=>p.made=false);
@@ -657,7 +659,7 @@ function goalsState(){return [G.win,P.gold>=30,G.sunk>=2,G.postsCalled>=2,G.grou
 function dayBells(){return {day:1+Math.floor(G.t/60),bells:1+Math.floor((G.t%60)/7.5)};}
 function curRegion(){
   let bi=5,bd=1e12;PORTS.forEach(p=>{const d=dist(P.x,P.y,p.x,p.y);if(d<bd){bd=d;bi=p.region;}});
-  if(dist(P.x,P.y,START.x,START.y)<260)return REGIONS[5];
+  if(dist(P.x,P.y,START.x,START.y)<364)return REGIONS[5];
   return REGIONS[bi];
 }
 </script>
@@ -680,6 +682,7 @@ void main(){
 gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`
 precision mediump float;
 uniform vec3 uSun; uniform vec3 uFogCol; uniform float uFogDen; uniform vec3 uCam; uniform float uAlpha;
+uniform highp float uTime; uniform float uGlow;
 varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
 void main(){
   vec3 N=normalize(vNor);
@@ -689,6 +692,22 @@ void main(){
   vec3 V=normalize(uCam-vWp);
   float fres=pow(1.0-max(dot(N,V),0.0),3.0);
   col+=fres*0.10*vec3(1.0,0.9,0.7);
+  /* v7.2 water sparkle: two crossing glint fields, only on up-facing sea-toned faces */
+  if(N.y>0.85){
+    float seaTone=smoothstep(0.08,0.30,vCol.b-vCol.r);
+    if(seaTone>0.01){
+      float sp1=sin(vWp.x*0.85+uTime*1.7)*sin(vWp.z*1.05-uTime*1.25);
+      float sp2=sin(vWp.x*0.21-uTime*0.55)*sin(vWp.z*0.29+uTime*0.45);
+      float glint=smoothstep(0.86,0.995,sp1)*0.34+smoothstep(0.90,1.0,sp2)*0.20;
+      col+=glint*seaTone*vec3(1.0,0.84,0.58);
+    }
+  }
+  /* v7.2 sun glow, sky pass only: a hot core and a wide warm halo around the sun */
+  if(uGlow>0.5){
+    vec3 dir=normalize(vWp-uCam);
+    float sd=max(dot(dir,normalize(uSun)),0.0);
+    col+=(pow(sd,26.0)*0.95+pow(sd,4.0)*0.12)*vec3(1.0,0.60,0.28);
+  }
   float d=length(vWp-uCam);
   float f=1.0-exp(-uFogDen*uFogDen*d*d);
   col=mix(col,uFogCol,clamp(f,0.0,1.0));
@@ -698,10 +717,11 @@ gl.linkProgram(prog); gl.useProgram(prog);
 const A={pos:gl.getAttribLocation(prog,"aPos"),nor:gl.getAttribLocation(prog,"aNor"),col:gl.getAttribLocation(prog,"aCol")};
 const U={mvp:gl.getUniformLocation(prog,"uMVP"),model:gl.getUniformLocation(prog,"uModel"),time:gl.getUniformLocation(prog,"uTime"),
   wave:gl.getUniformLocation(prog,"uWave"),sun:gl.getUniformLocation(prog,"uSun"),fogCol:gl.getUniformLocation(prog,"uFogCol"),
-  fogDen:gl.getUniformLocation(prog,"uFogDen"),cam:gl.getUniformLocation(prog,"uCam"),alpha:gl.getUniformLocation(prog,"uAlpha")};
+  fogDen:gl.getUniformLocation(prog,"uFogDen"),cam:gl.getUniformLocation(prog,"uCam"),alpha:gl.getUniformLocation(prog,"uAlpha"),
+  glow:gl.getUniformLocation(prog,"uGlow")};
 gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
 gl.uniform3f(U.sun,-0.42,0.66,0.34);
-gl.uniform3f(U.fogCol,0.62,0.72,0.70);
+gl.uniform3f(U.fogCol,0.80,0.67,0.50);
 gl.uniform1f(U.fogDen,0.00042);
 
 /* ---- tiny mat4 kit (column major) ---- */
@@ -754,11 +774,11 @@ function MB(){return {d:[],
       }
     }
   },
-  plane(m,w,h,bend,col,seg=5){
+  plane(m,w,h,bend,col,seg=5,colHi){
     for(let i=0;i<seg;i++)for(let j=0;j<2;j++){
       const u1=i/seg,u2=(i+1)/seg,v1=j/2,v2=(j+1)/2;
       const P=(u,v)=>[(u-0.5)*w,(v-0.5)*h,bend*Math.sin(u*Math.PI)];
-      this.quad(m,P(u1,v1),P(u2,v1),P(u2,v2),P(u1,v2),col);
+      this.quad(m,P(u1,v1),P(u2,v1),P(u2,v2),P(u1,v2),colHi?(j?colHi:col):col);
     }
   },
   build(){
@@ -776,6 +796,7 @@ function drawMesh(mesh,model,view,proj,wave,alpha){
   gl.uniformMatrix4fv(U.model,false,model);
   gl.uniformMatrix4fv(U.mvp,false,mMul(proj,mMul(view,model)));
   gl.uniform1f(U.wave,wave||0);gl.uniform1f(U.alpha,alpha===undefined?1:alpha);
+  gl.uniform1f(U.glow,skyGlow);
   gl.drawArrays(gl.TRIANGLES,0,mesh.n);
 }
 const C=h=>{const n=parseInt(h.slice(1),16);return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];};
@@ -784,7 +805,7 @@ const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 /* ---- the sea ---- */
 function buildSea(){
   const b=MB(),r=mulberry(42),I=mIdent();
-  const x0=-350,z0=-350,x1=3650,z1=2300,sx=62,sz=62;
+  const x0=-350,z0=-350,x1=4970,z1=3080,sx=62,sz=62;
   const nx=Math.floor((x1-x0)/sx),nz=Math.floor((z1-z0)/sz);
   const base=C("#0e617a"),deep=C("#0a4a63"),lite=C("#177e96");
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
@@ -840,6 +861,9 @@ function buildIslandMesh(isl){
   const topC=[isl.x,H*(isl.cat==="ISLAND"?0.74:1.0),isl.y];
   for(let i=0;i<NS;i++){const i2=(i+1)%NS;b.tri(I,topC,pt(NR-1,i),pt(NR-1,i2),isl.cat==="ISLAND"?dark:rock);}
   b.cyl(I,isl.x,-0.6,isl.y,R*1.14,R*1.26,2.6,18,sand,false);
+  /* v7.2 shallows: a pale teal shelf around every isle, so the water lightens toward the shore */
+  const shoalR=R*((isl.cat==="SANDBAR"||isl.cat==="CORAL REEF")?1.55:1.38);
+  b.cyl(I,isl.x,0.1,isl.y,shoalR,shoalR*1.12,0.7,18,C("#3f8f8a"),false);
   if(isl.cat==="ISLAND"||isl.cat==="ISLET"){
     // v7.1 dressing: more palms (scaled to the isle), grass tufts, boulders on the shore
     const pf=clamp(R/64,0.62,1.1);
@@ -886,7 +910,7 @@ function buildPortMesh(p,isPost,isFinal){
   b.cyl(I,p.x,6.5,p.y,66,88,4,16,grn,false);
   b.cyl(I,p.x,8,p.y,0.5,66,3,16,grn,false);
   // dock toward the world centre
-  const dirA=Math.atan2(975-p.y,1650-p.x);
+  const dirA=Math.atan2(1365-p.y,2310-p.x);
   const dx=Math.cos(dirA),dz=Math.sin(dirA);
   for(let s=0;s<3;s++){
     const cxp=p.x+dx*(70+s*16),czp=p.y+dz*(70+s*16);
@@ -943,6 +967,7 @@ function buildPortMesh(p,isPost,isFinal){
 function buildShipMesh(hullCol,sailCol,accentCol){
   const b=MB(),I=mIdent();
   const hull=C(hullCol),sail=C(sailCol),acc=C(accentCol),wood=C("#5d4028"),dark=C("#2e2118"),gold=C("#f2a93b"),cream=C("#f7ead0");
+  const sailHi=mixc(sail,C("#fff8e6"),0.38); // v7.2: sunlit sail heads, softer shading up the cloth
   // hull from cross-sections: [x, halfWidth, topY, botY]
   const S=[[-34,10.5,11,3.5],[-20,14.5,9.5,0.5],[8,15.5,9.5,0],[26,10,10,2.5],[35,1.2,11.5,6.5]];
   for(let s=0;s<S.length-1;s++){
@@ -985,11 +1010,11 @@ function buildShipMesh(hullCol,sailCol,accentCol){
     b.cyl(mMul(mTrans(x,y1,0),mRotX(Math.PI/2)),0,0,0,0.45,0.45,sw*1.7,5,wood);
     b.cyl(mMul(mTrans(x,y2,0),mRotX(Math.PI/2)),0,0,0,0.4,0.4,sw*1.34,5,wood);
     const s1=mMul(mTrans(x+0.6,(y1+y2)/2,0),mRotY(Math.PI/2));
-    b.plane(s1,sw*1.6,y2-y1-2,2.6,sail,5);
+    b.plane(s1,sw*1.6,y2-y1-2,2.6,sail,5,sailHi);
     // v7.1 sail seams: dark stitching bands that follow the belly of the sail
     for(const so of [-0.25,0,0.25])b.plane(mMul(s1,mTrans(0,so*(y2-y1-2),0.16)),sw*1.6,0.55,2.6,dark,5);
     const s2=mMul(mTrans(x+0.6,9+h+3.4,0),mRotY(Math.PI/2));
-    b.plane(s2,sw*1.26,9+h*0.30-(9+h*0.94)-1,2.0,sail,5);
+    b.plane(s2,sw*1.26,9+h*0.30-(9+h*0.94)-1,2.0,sail,5,sailHi);
     for(const so of [-8,0,8])b.plane(mMul(s2,mTrans(0,so,0.16)),sw*1.26,0.55,2.0,dark,5);
     // lateen yard, pinisi style: long diagonal spar + triangular sail aft of the mast
     const lm=mMul(mMul(mTrans(x,9+h*0.55,0),mRotZ(0.62)),mRotY(0));
@@ -1087,6 +1112,15 @@ function floatTxt(x,y,z,txt,col,big){floaters.push({x,y,z,txt,col,l:0,big:!!big}
 function toast(msg,sec){const t=$("toast");t.textContent=msg;t.style.opacity=1;toastT=sec||2.6;}
 function radio(msg){const r=$("radio");r.textContent=msg;r.style.opacity=1;radioT=9;}
 function shipSidePos(o,side,off){const a=o.h+(side==="port"?-Math.PI/2:Math.PI/2);return [o.x+Math.cos(a)*off,o.y+Math.sin(a)*off];}
+/* v7.2 broadside tracer (Cio's order, from the INKWAKE cover she sent): every volley
+   remembers its mean trajectory, so drawFx can paint the flight as a bold dotted arc
+   in the air - linked golden rings for chain shot, dark balls for round shot - ending
+   at a red target marker with a white cross where the shot falls. */
+function recordShot(x,y,z,vx,vy,vz,typeId,foe){
+  const T=(vy+Math.sqrt(vy*vy+124*y))/62;
+  shotFx.push({x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,T:T,fx:x+vx*T,fz:z+vz*T,type:typeId,foe:!!foe,wall:performance.now()/1000});
+  if(shotFx.length>6)shotFx.shift();
+}
 function fire(side){
   if(P.rl[side]>0||G.over||G.cardsOpen||G.boarding||G.prizeOpen||!started)return;
   const st=SHOTTYPES[G.shotIdx];
@@ -1095,10 +1129,14 @@ function fire(side){
   sfx(140,.35,"sawtooth",.2);shake=5;
   const base=P.h+(side==="port"?-Math.PI/2:Math.PI/2);
   const [mx,mz]=shipSidePos(P,side,17);
+  let svx=0,svy=0,svz=0,nb=0;
   for(let i=0;i<P.guns*st.balls;i++){
     const sp=0.16*(vrng()-0.5),vv=118+vrng()*36;
-    balls.push({x:mx,y:11,z:mz,vx:Math.cos(base+sp)*vv,vy:30+vrng()*14,vz:Math.sin(base+sp)*vv,foe:false});
+    const bvx=Math.cos(base+sp)*vv,bvy=44+vrng()*12,bvz=Math.sin(base+sp)*vv;
+    balls.push({x:mx,y:11,z:mz,vx:bvx,vy:bvy,vz:bvz,foe:false});
+    svx+=bvx;svy+=bvy;svz+=bvz;nb++;
   }
+  if(nb)recordShot(mx,11,mz,svx/nb,svy/nb,svz/nb,st.id,false);
   puff(mx,12,mz,"#e9e2d2",7,3.2,10,4,0.9);
   const targets=G.galleon&&!G.galleon.dead?enemies.concat([G.galleon]):enemies;
   targets.forEach(e=>{
@@ -1124,8 +1162,11 @@ function consortFire(){
   enemies.forEach(e=>{if(!e.dead){const d=dist(cs.x,cs.y,e.x,e.y);if(d<bd){bd=d;tgt=e;}}});
   if(!tgt)return;
   const base=Math.atan2(tgt.y-cs.y,tgt.x-cs.x);
+  let cvx=0,cvy=0,cvz=0;
   for(let i=0;i<4;i++){const sp=0.18*(vrng()-0.5),vv=116+vrng()*30;
-    balls.push({x:cs.x,y:11,z:cs.y,vx:Math.cos(base+sp)*vv,vy:29+vrng()*12,vz:Math.sin(base+sp)*vv,foe:false});}
+    const bvx=Math.cos(base+sp)*vv,bvy=29+vrng()*12,bvz=Math.sin(base+sp)*vv;
+    balls.push({x:cs.x,y:11,z:cs.y,vx:bvx,vy:bvy,vz:bvz,foe:false});cvx+=bvx;cvy+=bvy;cvz+=bvz;}
+  recordShot(cs.x,11,cs.y,cvx/4,cvy/4,cvz/4,"round",false);
   puff(cs.x,12,cs.y,"#e9e2d2",5,2.6,9,4,0.8);
   if(vrng()<0.55){const dm=P.guns*3.2*(0.7+vrng()*0.6);tgt.hull-=dm;
     puff(tgt.x,13,tgt.y,"#ffb070",5,2.2,12,9,0.6);
@@ -1161,7 +1202,7 @@ function spawnEnemy(){
   G.spawned++;
   if(!G.enemySeen){G.enemySeen=true;toast("ENEMY SAILS ON THE HORIZON!");radio("Sails on the horizon, Captain. Pirates from the south, a VOC galley ahead. Carry the gold to Banda Neira.");}
 }
-const GALLEON_ROUTE=[[420,330],[2880,430]];
+const GALLEON_ROUTE=[[588,462],[4032,602]];
 function spawnGalleon(){
   const cls=SHIPCLASSES[10];
   G.galleon={x:GALLEON_ROUTE[0][0],y:GALLEON_ROUTE[0][1],h:0.5,hull:cls.hull,max:cls.hull,spd:26,pow:cls.pow,
@@ -1173,8 +1214,11 @@ function enemyFire(e){
   e.rl=reloadTime()*(0.9+vrng()*0.4)*(G.enemyRlMul||1);
   const base=Math.atan2(P.y-e.y,P.x-e.x);
   const sx=e.x+Math.cos(base)*17,sz=e.y+Math.sin(base)*17;
+  let evx=0,evy=0,evz=0;
   for(let i=0;i<4;i++){const sp=0.2*(vrng()-0.5),vv=112+vrng()*30;
-    balls.push({x:sx,y:11,z:sz,vx:Math.cos(base+sp)*vv,vy:28+vrng()*12,vz:Math.sin(base+sp)*vv,foe:true});}
+    const bvx=Math.cos(base+sp)*vv,bvy=28+vrng()*12,bvz=Math.sin(base+sp)*vv;
+    balls.push({x:sx,y:11,z:sz,vx:bvx,vy:bvy,vz:bvz,foe:true});evx+=bvx;evy+=bvy;evz+=bvz;}
+  recordShot(sx,11,sz,evx/4,evy/4,evz/4,"round",true);
   puff(sx,12,sz,"#e9e2d2",6,3,10,4,0.9);
   sfx(110,.3,"sawtooth",.12);
   const dm=e.pow*(0.6+vrng()*0.5);P.hull=clamp(P.hull-dm,0,100);
@@ -1417,7 +1461,7 @@ function update(dt){
     const heelT=clamp(Math.sin(norm(P.h-wind.dir))*P.sail*0.55+turn*0.18,-0.8,0.8)*(0.75+0.35*loadFactor());
     P.heel=lerp(P.heel,heelT,dt*2.4);
     G.maxMult=Math.max(G.maxMult,multNow());
-    let tgt=178*P.sail*windFactor()*(1+G.speedBonus)*(G.jettisonT>0?1.22:1)*clamp(1.18-(loadFactor()-1)*0.35,0.78,1.18)*(G.gust||1)*(G.regionTag==="TRADE WIND AND SWELL"?1.12:1);
+    let tgt=231*P.sail*windFactor()*(1+G.speedBonus)*(G.jettisonT>0?1.22:1)*clamp(1.18-(loadFactor()-1)*0.35,0.78,1.18)*(G.gust||1)*(G.regionTag==="TRADE WIND AND SWELL"?1.12:1);
     if(P.flood>60)tgt*=0.55;
     if(P.stuck>0){tgt=0;P.stuck-=dt;}
     P.spd=lerp(P.spd,tgt,dt*0.55);
@@ -1425,7 +1469,10 @@ function update(dt){
     G.dist+=Math.abs(P.spd)*dt/1400;
     G.inked.add(clamp(Math.floor(P.x/(WORLD.w/8)),0,7)+8*clamp(Math.floor(P.y/(WORLD.h/8)),0,7));
     if(Math.abs(P.spd)>60){G.wakeT-=dt;if(G.wakeT<=0){G.wakeT=0.12;puff(P.x-Math.cos(P.h)*36,1.2,P.y-Math.sin(P.h)*36,"#eafcff",2,7,8,0.3,1.1);
-      if(Math.abs(P.spd)>85){puff(P.x+Math.cos(P.h)*38,1.5,P.y+Math.sin(P.h)*38,"#ffffff",2,5,6,0.25,0.9);puff(P.x+Math.cos(P.h)*30,1.1,P.y+Math.sin(P.h)*30,"#eafcff",2,4,5,0.22,0.8);}}}
+      if(Math.abs(P.spd)>85){puff(P.x+Math.cos(P.h)*38,1.5,P.y+Math.sin(P.h)*38,"#ffffff",2,5,6,0.25,0.9);puff(P.x+Math.cos(P.h)*30,1.1,P.y+Math.sin(P.h)*30,"#eafcff",2,4,5,0.22,0.8);
+        /* v7.2: foam curling along both waterlines at speed */
+        const sdA=P.h+Math.PI/2;
+        puff(P.x+Math.cos(sdA)*16,1.1,P.y+Math.sin(sdA)*16,"#eafcff",2,4,7,0.22,0.9);puff(P.x-Math.cos(sdA)*16,1.1,P.y-Math.sin(sdA)*16,"#eafcff",2,4,7,0.22,0.9);}}}
     P.x=clamp(P.x,60,WORLD.w-60);P.y=clamp(P.y,60,WORLD.h-60);
     /* grounding */
     for(const s of ISLANDS){
@@ -1504,7 +1551,7 @@ function update(dt){
     const tx=P.x-Math.cos(P.h)*130-Math.sin(P.h)*46,ty=P.y-Math.sin(P.h)*130+Math.cos(P.h)*46;
     const want2=Math.atan2(ty-cs.y,tx-cs.x);
     cs.h+=clamp(norm(want2-cs.h),-dt*0.8,dt*0.8);
-    cs.x+=Math.cos(cs.h)*150*dt;cs.y+=Math.sin(cs.h)*150*dt;
+    cs.x+=Math.cos(cs.h)*195*dt;cs.y+=Math.sin(cs.h)*195*dt;
     if(cs.t<=0){G.consort=null;radio("The consort parts company, Captain, and is away for her own port.");}
   }
   enemies=enemies.filter(e=>!(e.dead&&e.sinkT>3.6));
@@ -1538,6 +1585,7 @@ function kHullForBoard(e){return e.max+1;} // any live enemy alongside may be gr
 <script>
 /* ================= rendering ================= */
 const projM=mPersp(0.96,1280/800,1,12000);
+let skyGlow=0;
 let camMode="title", camPos=[700,180,1900], camTgt=[700,10,1150], viewM=mIdent();
 function shipModel(o,heel,pitch,bobY){
   return mMul(mTrans(o.x,bobY,o.y),mMul(mRotY(-o.h),mMul(mRotX(heel),mRotZ(pitch))));
@@ -1555,11 +1603,13 @@ function render(timeNow){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(U.time,tSec);
   gl.uniform3f(U.cam,camPos[0],camPos[1],camPos[2]);
-  gl.uniform1f(U.fogDen,camMode==="chart"?0.00010:0.00042+((typeof G!=="undefined"&&G&&G.fogBoost)||0));
+  gl.uniform1f(U.fogDen,camMode==="chart"?0.00010:0.00046+((typeof G!=="undefined"&&G&&G.fogBoost)||0));
   viewM=mLook(camPos,camTgt,[0,1,0]);
   /* sky, pinned to the camera */
   gl.depthMask(false);
+  skyGlow=1;
   drawMesh(skyMesh,mTrans(camPos[0],0,camPos[2]),viewM,projM,0,1);
+  skyGlow=0;
   gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
   /* sea */
   drawMesh(seaMesh,mIdent(),viewM,projM,1.05,1);
@@ -1661,6 +1711,53 @@ function drawFx(){
     return;
   }
   if(!started||!G||G.over||G.boarding||G.cardsOpen)return;
+  /* v7.2 fired broadsides: bold dotted trajectory arcs + target markers */
+  const nowS=performance.now()/1000;
+  shotFx=shotFx.filter(s2=>shotMode||nowS-s2.wall<s2.T+0.55);
+  for(const sx2 of shotFx){
+    const age=shotMode?sx2.T*0.5:nowS-sx2.wall;
+    const fade=shotMode?1:clamp(1-Math.max(0,age-sx2.T)/0.55,0,1);
+    if(fade<=0)continue;
+    const N=sx2.type==="grape"?22:(sx2.type==="swivel"?24:16);
+    const pts=[];
+    for(let i=0;i<=N;i++){
+      const t=sx2.T*i/N;
+      pts.push(project(sx2.x+sx2.vx*t,sx2.y+sx2.vy*t-31*t*t,sx2.z+sx2.vz*t));
+    }
+    c.save();c.globalAlpha=fade*(sx2.foe?0.7:1);
+    for(let i=0;i<pts.length;i++){
+      const pr=pts[i];if(!pr)continue;
+      if(sx2.type==="chain"&&!sx2.foe){
+        if(i>0&&pts[i-1]){c.strokeStyle="rgba(46,32,16,.85)";c.lineWidth=2;c.beginPath();c.moveTo(pts[i-1].x,pts[i-1].y);c.lineTo(pr.x,pr.y);c.stroke();}
+        c.strokeStyle="#f2b23b";c.lineWidth=2.6;c.beginPath();c.arc(pr.x,pr.y,5.2,0,TAU);c.stroke();
+        c.fillStyle="rgba(242,178,59,.22)";c.fill();
+      }else if(sx2.type==="grape"){
+        c.fillStyle=sx2.foe?"#e8b9a0":"#3a2e22";
+        for(const o of [[0,0],[4,-3],[-4,2],[2,4]]){c.beginPath();c.arc(pr.x+o[0],pr.y+o[1],2.1,0,TAU);c.fill();}
+      }else if(sx2.type==="fire"&&!sx2.foe){
+        c.fillStyle="#ff8a3a";c.beginPath();c.arc(pr.x,pr.y,4.6,0,TAU);c.fill();
+        c.fillStyle="#ffd76a";c.beginPath();c.arc(pr.x,pr.y,2.2,0,TAU);c.fill();
+      }else if(sx2.type==="swivel"){
+        c.fillStyle=sx2.foe?"#d8cfc0":"#57493a";c.beginPath();c.arc(pr.x,pr.y,2.4,0,TAU);c.fill();
+      }else{
+        c.fillStyle=sx2.foe?"#4a3436":"#241f1b";c.beginPath();c.arc(pr.x,pr.y,sx2.type==="long"?5:4.4,0,TAU);c.fill();
+        c.fillStyle="rgba(255,240,210,.5)";c.beginPath();c.arc(pr.x-1.4,pr.y-1.4,1.3,0,TAU);c.fill();
+      }
+    }
+    /* target marker at the fall point: red rings and a white cross */
+    const mp=project(sx2.fx,3,sx2.fz);
+    if(mp){
+      const pulse=shotMode?0:Math.sin(nowS*7)*1.6;
+      c.strokeStyle="#d23b2a";c.lineWidth=3.4;
+      c.beginPath();c.arc(mp.x,mp.y,13+pulse,0,TAU);c.stroke();
+      c.strokeStyle="rgba(210,59,42,.55)";c.lineWidth=2;
+      c.beginPath();c.arc(mp.x,mp.y,19+pulse,0,TAU);c.stroke();
+      c.strokeStyle="#ffffff";c.lineWidth=2.6;
+      c.beginPath();c.moveTo(mp.x-8,mp.y);c.lineTo(mp.x+8,mp.y);c.moveTo(mp.x,mp.y-8);c.lineTo(mp.x,mp.y+8);c.stroke();
+      c.fillStyle="#d23b2a";c.beginPath();c.arc(mp.x,mp.y,2.6,0,TAU);c.fill();
+    }
+    c.restore();
+  }
   let tgt=null,bd=1e9;
   const all=G.galleon&&!G.galleon.dead?enemies.concat([G.galleon]):enemies;
   all.forEach(e=>{if(!e.dead){const d=dist(P.x,P.y,e.x,e.y);if(d<bd){bd=d;tgt=e;}}});
@@ -1670,7 +1767,7 @@ function drawFx(){
   if(P.rl[side]>0)return;
   const base=P.h+(side==="port"?-Math.PI/2:Math.PI/2);
   const [mx,mz]=shipSidePos(P,side,17);
-  c.strokeStyle="rgba(253,246,221,.9)";c.lineWidth=2.5;c.setLineDash([1.5,7]);c.beginPath();
+  c.strokeStyle="rgba(253,246,221,.45)";c.lineWidth=2;c.setLineDash([1.5,7]);c.beginPath();
   let on=false;
   for(let t=0;t<2.4;t+=0.12){
     const px=mx+Math.cos(base)*128*t,py=11+37*t-31*t*t,pz=mz+Math.sin(base)*128*t;
@@ -1770,11 +1867,11 @@ function updateCamera(dt){
   let eye,tgt,fast=false;
   if(camMode==="title"){
     const a=performance.now()/9000;
-    eye=[760+Math.cos(a)*430,175,1180+Math.sin(a)*430];tgt=[760,12,1120];
+    eye=[1064+Math.cos(a)*600,210,1568+Math.sin(a)*600];tgt=[1064,12,1568];
     camPos=eye;camTgt=tgt;return;
   }
-  if(camMode==="chart"){camPos=[1650,2620,2140];camTgt=[1650,0,1000];return;}
-  if(camMode==="shot1"){camPos=[1800,50,1348];camTgt=[1790,15,1052];return;}
+  if(camMode==="chart"){camPos=[2310,3670,3000];camTgt=[2310,0,1365];return;}
+  if(camMode==="shot1"){camPos=[2378,125,1703];camTgt=[2788,20,1413];return;}
   if(camMode==="end"){
     const a=shotMode?2.2:performance.now()/14000;
     eye=[P.x+Math.cos(a)*265,118,P.y+Math.sin(a)*265];tgt=[P.x,14,P.y];fast=shotMode;
@@ -1806,7 +1903,7 @@ function drawVoyChart(){
     H2.forEach((h,i)=>{const x=30+i/(H2.length-1)*(W-44),y=H-24-get(h)*(H-46);i?c.lineTo(x,y):c.moveTo(x,y);});
     c.stroke();
   }
-  line(h=>h.spd/185,"#c33b2a",2.2);
+  line(h=>h.spd/240,"#c33b2a",2.2);
   line(h=>h.heel/0.85,"#0e5f74",1.6);
   const kc={sunk:"#c33b2a",board:"#7a4b12",post:"#0e5f74",wind:"#888",ground:"#b3541e"};
   G.events.forEach(ev=>{
@@ -1875,14 +1972,14 @@ function runShot(n){
     ["blood","prize","sharp","dead","ports"].forEach(id=>G.feats[id]=1);
     PORTS.forEach((p,i)=>{if(i<6)p.made=true;});
     G.dayOverride=9;G.bellsOverride=6;
-    P.gold=34;P.hull=88;P.guns=4;P.x=1900;P.y=1000;P.h=1.2;P.spd=172;P.sail=1;P.heel=0.42;
+    P.gold=34;P.hull=88;P.guns=4;P.x=2660;P.y=1400;P.h=-1.47;P.spd=172;P.sail=1;P.heel=0.42;
     wind.dir=2.36;wind.spd=14;
-    const e=stageEnemy("voc",2,1686,1082,1.2);e.hull=61;
+    const e=stageEnemy("voc",2,2884,1422,-1.2);e.hull=61;
     vrng=mulberry(5001);
     fire("stbd");
     for(let s=0;s<9;s++)for(const bl of balls){bl.vy-=62*0.045;bl.x+=bl.vx*0.045;bl.y+=bl.vy*0.045;bl.z+=bl.vz*0.045;}
     puff(e.x,14,e.y,"#ffb070",8,3,12,9,0.8);
-    puff(1830,12,1040,"#e9e2d2",6,3,9,4,1.1);
+    puff(2677,12,1402,"#e9e2d2",6,3,9,4,1.1);
     camMode="shot1";
     $("coverOv").classList.remove("hidden");
     setText("featsLine","FEATS SEALED 5 OF 12 \u00B7 FIRST BLOOD \u00B7 PRIZE TAKEN \u00B7 SHARPSHOOTER \u00B7 DEAD EYE \u00B7 SIX PORTS");
@@ -1893,14 +1990,14 @@ function runShot(n){
   if(n===2){
     G.score=12480;G.portsMade=6;G.commIdx=5;G.commDone=5;
     PORTS.forEach((p,i)=>{if(i<6)p.made=true;});
-    P.x=2050;P.y=1120;P.h=1.2;P.sail=1;P.spd=150;P.heel=0.3;
+    P.x=2870;P.y=1568;P.h=1.2;P.sail=1;P.spd=150;P.heel=0.3;
     wind.dir=2.36;wind.spd=14;
     camMode="chart";
     hideChrome();
     $("chartOv").classList.remove("hidden");
     $("bigNums").innerHTML=
       "<div class='bn'><div class='n'>28</div><div class='l'>PORTS</div></div>"+
-      "<div class='bn'><div class='n'>92</div><div class='l'>ISLES</div></div>"+
+      "<div class='bn'><div class='n'>144</div><div class='l'>ISLES</div></div>"+
       "<div class='bn'><div class='n'>78</div><div class='l'>COMMISSIONS</div></div>"+
       "<div class='bn'><div class='n'>12</div><div class='l'>SHIP CLASSES</div></div>"+
       "<div class='bn'><div class='n'><em>18</em></div><div class='l'>HUNTERS WANTED</div></div>"+
@@ -1910,7 +2007,7 @@ function runShot(n){
       return "<div class='wrow'><span>"+r.name+"</span><span>"+(cnt?cnt+" PORTS":"OPEN WATER")+"</span></div>";
     }).join("");
     layoutWanted();
-    const wAnch=[[2350,650],[2150,1250],[1100,1450],[850,1600],[2500,450],[1950,500],[1850,300],[1500,1550],[750,350]];
+    const wAnch=[[3290,910],[3010,1750],[1540,2030],[1190,2240],[3500,630],[2730,700],[2590,420],[2100,2170],[1050,490]];
     $("windArrows").innerHTML=REGIONS.map((r,i)=>{
       const a=wAnch[i],pr=project(a[0],30,a[1]);if(!pr)return "";
       const deg=Math.round(((wind.dir+i*0.35+Math.PI/2+TAU)%TAU)*180/Math.PI);
@@ -1924,7 +2021,7 @@ function runShot(n){
   }
   if(n===3){
     G.t=42;G.storm=288;G.score=3480;G.legScores=[1900,1580,0];G.postsCalled=1;POSTS[0].visited=true;
-    P.gold=40;P.hull=92;P.x=1500;P.y=900;P.h=-0.7;P.spd=0;P.sail=0.6;P.heel=0.1;
+    P.gold=40;P.hull=92;P.x=2100;P.y=1260;P.h=-0.7;P.spd=0;P.sail=0.6;P.heel=0.1;
     wind.dir=0.2;wind.spd=11;
     const e=stageEnemy("voc",6,0,0,-0.7);
     e.x=P.x+Math.cos(P.h+Math.PI/2)*36;e.y=P.y+Math.sin(P.h+Math.PI/2)*36;e.h=P.h;
@@ -1948,7 +2045,7 @@ function runShot(n){
     G.fact=[-20,45,30,35];G.officers=[0,1];
     G.inked=new Set([27,28,35,36,20,21,29,37,43,44,45,34,26,18,42,50,51,52,33,41,49,57,25]);
     G.treasures.forEach((t,i)=>{if(i<2)t.got=true;});G.treasuresFound=2;
-    P.gold=34;P.hull=84;P.x=1500;P.y=900;P.h=-0.7;P.spd=0;P.sail=0.5;P.heel=0.1;
+    P.gold=34;P.hull=84;P.x=2100;P.y=1260;P.h=-0.7;P.spd=0;P.sail=0.5;P.heel=0.1;
     wind.dir=0.2;wind.spd=11;
     const e=stageEnemy("voc",6,P.x+Math.cos(P.h+Math.PI/2)*36,P.y+Math.sin(P.h+Math.PI/2)*36,P.h);
     e.dead=true;
@@ -1966,7 +2063,7 @@ function runShot(n){
 function layoutWanted(){
   updateCamera(1);
   viewM=mLook(camPos,camTgt,[0,1,0]);
-  const spots=[{cap:6,ax:2410,ay:1080,dx:-150,dy:-190},{cap:5,ax:2150,ay:700,dx:-215,dy:-60},{cap:0,ax:900,ay:1560,dx:-140,dy:-180}];
+  const spots=[{cap:6,ax:3374,ay:1512,dx:-150,dy:-190},{cap:5,ax:3010,ay:980,dx:-215,dy:-60},{cap:0,ax:1260,ay:2184,dx:-140,dy:-180}];
   $("wantedBox").innerHTML=spots.map(s=>{
     const c=CAPTAINS[s.cap],pr=project(s.ax,30,s.ay);
     const x=pr?pr.x+s.dx:0,y=pr?pr.y+s.dy:0;
@@ -1986,7 +2083,7 @@ if(new URLSearchParams(location.search).get("test")==="1"){
     const R=[];const ok=(n,c)=>R.push((c?"PASS":"FAIL")+" "+n);
     try{
       newGame();started=true;$("titleScr").classList.add("hidden");camMode="chase";
-      P.x=1650;P.y=1000;P.h=1.2;P.sail=1;
+      P.x=2310;P.y=1400;P.h=1.2;P.sail=1;
       const bx=P.x+Math.cos(P.h+Math.PI/2)*150,bz=P.y+Math.sin(P.h+Math.PI/2)*150;
       const e1=stageEnemy("pirate",1,bx,bz,0);
       G.shotIdx=0;fire("stbd");ok("round shot fires",P.rl.stbd>0);

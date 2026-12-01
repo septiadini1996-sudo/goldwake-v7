@@ -21,7 +21,7 @@ fire window, dotted shot arc, grid coordinates on the water and the mini-chart).
 |---|---|
 | 28 ports | grep `{name:"…",x:…,y:…,region:…}` in game/index.html = **28** |
 | 9 waters | REGIONS entries = **9** |
-| 92 isles | 12 named + procedural scatter to `ISLANDS.length<92` (v7.1 re-scatter: r 22–48, ≥72 units of open water between every pair of shores; verified by running the game's own scatter code — exactly **92**, min edge gap 72.0, min navigable gap between grounding discs 82.4). v7 originally shipped 144; see REPORT-v71.md |
+| 144 isles | 12 named + procedural scatter to `ISLANDS.length<144` in the v7.2 widened sea (world ×1.4: 4,620 × 2,730; scatter r 22–48, ≥72 units of open water between every pair of shores; verified by running the game's own scatter code — exactly **144**, min shore gap 72.2, min navigable gap between grounding discs 83.4 = 2.69× the ship's beam). v7.1 sailed 92 in the old box; see REPORT-v71.md and REPORT-v72.md |
 | 12 captains | CAPTAINS entries = **12** (grep bounty+cls = 18 incl. lords; lords counted separately) |
 | 6 sea lords | SEALORDS entries / `cls:11` = **6** |
 | 12 ship classes | SHIPCLASSES array entries = **12** |
