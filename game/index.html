@@ -734,10 +734,10 @@ void main(){
          troughs deepen, crests lighten, and where the swell peaks a broken
          chop of foam shows - all a function of world position and uTime only,
          so the frozen dossier frame is deterministic */
-      col*=1.0+0.14*vSwell*seaTone;
+      col*=1.0+0.17*vSwell*seaTone;
       float chop=sin(vWp.x*0.33-uTime*1.9)*sin(vWp.z*0.27+uTime*1.45)+0.6*sin(vWp.x*0.11+uTime*0.7)*sin(vWp.z*0.13-uTime*0.6);
-      float cap=smoothstep(0.58,0.95,vSwell+chop*0.30);
-      col=mix(col,vec3(0.90,0.96,0.97),cap*seaTone*0.75);
+      float cap=smoothstep(0.50,0.88,vSwell+chop*0.30);
+      col=mix(col,vec3(0.90,0.96,0.97),cap*seaTone*0.85);
     }
   }
   /* v7.2 sun glow, sky pass only: a hot core and a wide warm halo around the sun */
@@ -1923,7 +1923,7 @@ function drawFx(){
     const cp=project(b.x,b.y,b.z),cp2=project(b.x+10,b.y,b.z);
     if(!cp||!cp2)continue;
     const pxu=Math.max(0.4,Math.hypot(cp2.x-cp.x,cp2.y-cp.y)/10);
-    const RW=(b.kind==="muzzle"?12:27)*b.s*pxu;
+    const RW=(b.kind==="muzzle"?12:40)*b.s*pxu;
     const grow=1-Math.pow(1-Math.min(p*1.6,1),3);
     const R=RW*(0.30+0.70*grow);
     const fade=Math.pow(1-p,0.65);
@@ -1962,12 +1962,12 @@ function drawFx(){
     c.fill();
     if(b.kind==="impact"){
       /* dark smoke bloom swelling up off the hull */
-      c.fillStyle="rgba(38,30,24,"+(0.42*(1-p))+")";
-      c.beginPath();c.ellipse(cp.x,cp.y-R*(0.35+0.55*p),R*(0.55+0.6*p),R*(0.40+0.45*p),0,0,TAU);c.fill();
+      c.fillStyle="rgba(38,30,24,"+(0.46*(1-p))+")";
+      c.beginPath();c.ellipse(cp.x,cp.y-R*(0.35+0.55*p),R*(0.70+0.75*p),R*(0.50+0.55*p),0,0,TAU);c.fill();
       /* debris flecks: flung wide early, drooping as the bloom ages */
-      for(let k=0;k<12;k++){
+      for(let k=0;k<16;k++){
         const h1=Math.abs(Math.sin(b.seed*3.7+k*1.93)),h2=Math.abs(Math.cos(b.seed*5.3+k*2.71));
-        const a=b.seed+k*(TAU/12)+(h1-0.5)*0.5;
+        const a=b.seed+k*(TAU/16)+(h1-0.5)*0.5;
         const dd=R*(0.35+1.25*h1)*Math.min(p*2.2,1);
         const fx2=cp.x+Math.cos(a)*dd,fy2=cp.y+Math.sin(a)*dd*0.7-R*0.5*h2*p+R*0.9*p*p;
         c.fillStyle=k%3?"rgba(43,32,24,"+(0.85*fade)+")":"rgba(255,150,60,"+(0.9*fade)+")";
