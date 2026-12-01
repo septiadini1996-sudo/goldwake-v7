@@ -645,7 +645,7 @@ const compassOf=a=>COMPASS[Math.round(bearingOf(a)/(Math.PI/4))%8];
 const compassShort=a=>["N","NE","E","SE","S","SW","W","NW"][Math.round(bearingOf(a)/(Math.PI/4))%8];
 
 /* ================= state ================= */
-let G,P,wind,enemies=[],balls=[],shotFx=[],parts=[],keys={},toastT=0,radioT=0,shake=0,shotMode=false,started=false;
+let G,P,wind,enemies=[],balls=[],shotFx=[],booms=[],parts=[],keys={},toastT=0,radioT=0,shake=0,shotMode=false,started=false;
 let best=0; try{best=+localStorage.getItem("goldwake-best")||0;}catch(e){}
 function storeBest(){try{localStorage.setItem("goldwake-best",""+Math.round(G.best));}catch(e){}
 }
@@ -666,7 +666,7 @@ function newGame(){
   P={x:START.x,y:START.y,h:-0.9,spd:0,sail:1,sailSet:2,sailTgt:1,heel:0,hull:100,flood:0,gold:40,guns:3,sailsHp:100,
      crew:{sails:10,guns:8,pumps:6},rl:{port:0,stbd:0},flashP:0,flashS:0,stuck:0,warm:0};
   wind={dir:0.35,spd:12,next:16};
-  enemies=[];balls=[];shotFx=[];parts=[];
+  enemies=[];balls=[];shotFx=[];booms=[];parts=[];
   spawnGalleon();
   POSTS.forEach(p=>p.visited=false);
   PORTS.forEach(p=>p.made=false);
@@ -694,18 +694,26 @@ const prog=gl.createProgram();
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,`
 attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol;
 uniform mat4 uMVP; uniform mat4 uModel; uniform float uTime; uniform float uWave;
-varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
+varying vec3 vCol; varying vec3 vNor; varying vec3 vWp; varying float vSwell;
 void main(){
   vec4 wp=uModel*vec4(aPos,1.0);
-  if(uWave>0.0){ wp.y += (sin(wp.x*0.045+uTime*1.25)+cos(wp.z*0.058+uTime*0.85))*uWave; }
+  /* v7.3.2 swell (Cio's order): the same wave that used to stir only the
+     lighting now lifts the surface itself - vSwell carries the normalised
+     height to the fragment stage for crest foam. Only the sea draws with
+     uWave>0 and its model is the identity, so model space is world space. */
+  float sw=0.0;
+  if(uWave>0.0){ sw=(sin(wp.x*0.045+uTime*1.25)+cos(wp.z*0.058+uTime*0.85))*0.5; wp.y += sw*2.0*uWave; }
+  vSwell=sw;
   vWp=wp.xyz; vNor=mat3(uModel)*aNor; vCol=aCol;
-  gl_Position=uMVP*vec4(aPos,1.0);
+  vec4 mp=vec4(aPos,1.0);
+  if(uWave>0.0){ mp.y += sw*2.0*uWave; }
+  gl_Position=uMVP*mp;
 }`));
 gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`
 precision mediump float;
 uniform vec3 uSun; uniform vec3 uFogCol; uniform float uFogDen; uniform vec3 uCam; uniform float uAlpha;
 uniform highp float uTime; uniform float uGlow;
-varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
+varying vec3 vCol; varying vec3 vNor; varying vec3 vWp; varying float vSwell;
 void main(){
   vec3 N=normalize(vNor);
   float dif=max(dot(N,uSun),0.0);
@@ -720,8 +728,16 @@ void main(){
     if(seaTone>0.01){
       float sp1=sin(vWp.x*0.85+uTime*1.7)*sin(vWp.z*1.05-uTime*1.25);
       float sp2=sin(vWp.x*0.21-uTime*0.55)*sin(vWp.z*0.29+uTime*0.45);
-      float glint=smoothstep(0.86,0.995,sp1)*0.34+smoothstep(0.90,1.0,sp2)*0.20;
+      float glint=smoothstep(0.86,0.995,sp1)*0.50+smoothstep(0.90,1.0,sp2)*0.30;
       col+=glint*seaTone*vec3(1.0,0.84,0.58);
+      /* v7.3.2 swell shading + whitecaps (Cio's order, GILTWAKE's living sea):
+         troughs deepen, crests lighten, and where the swell peaks a broken
+         chop of foam shows - all a function of world position and uTime only,
+         so the frozen dossier frame is deterministic */
+      col*=1.0+0.14*vSwell*seaTone;
+      float chop=sin(vWp.x*0.33-uTime*1.9)*sin(vWp.z*0.27+uTime*1.45)+0.6*sin(vWp.x*0.11+uTime*0.7)*sin(vWp.z*0.13-uTime*0.6);
+      float cap=smoothstep(0.58,0.95,vSwell+chop*0.30);
+      col=mix(col,vec3(0.90,0.96,0.97),cap*seaTone*0.75);
     }
   }
   /* v7.2 sun glow, sky pass only: a hot core and a wide warm halo around the sun */
@@ -1182,6 +1198,19 @@ function recordShot(x,y,z,vx,vy,vz,typeId,foe){
   shotFx.push({x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,T:T,fx:x+vx*T,fz:z+vz*T,type:typeId,foe:!!foe,wall:performance.now()/1000});
   if(shotFx.length>6)shotFx.shift();
 }
+/* v7.3.2 explosions (Cio's order: "tambah effect ledak dan meriam meletus di
+   kapal kita dan musuh"): every broadside now bursts - a muzzle blast at the
+   gun line when she fires, an impact explosion where the shot strikes home.
+   Booms are painted by drawFx over the 3D scene from the same volley events
+   that feed shotFx. In live play a boom ages on the wall clock; in dossier
+   shots it freezes at its staged mid-bloom age (frz), so the cover catches
+   both bursts in full flower, deterministically. */
+function boom(x,y,z,kind,dirx,dirz,scale,foe){
+  booms.push({x:x,y:y,z:z,kind:kind,dx:dirx||0,dz:dirz||0,s:scale||1,foe:!!foe,
+    wall:performance.now()/1000,frz:kind==="muzzle"?0.13:0.24,
+    seed:Math.abs(Math.sin(x*12.9898+z*78.233))*6.283});
+  if(booms.length>10)booms.shift();
+}
 function fire(side){
   if(P.rl[side]>0||G.over||G.cardsOpen||G.boarding||G.prizeOpen||!started)return;
   const st=SHOTTYPES[G.shotIdx];
@@ -1199,6 +1228,7 @@ function fire(side){
   }
   if(nb)recordShot(mx,11,mz,svx/nb,svy/nb,svz/nb,st.id,false);
   puff(mx,12,mz,"#e9e2d2",7,3.2,10,4,0.9);
+  boom(mx,12,mz,"muzzle",Math.cos(base),Math.sin(base),1,false);
   const targets=G.galleon&&!G.galleon.dead?enemies.concat([G.galleon]):enemies;
   targets.forEach(e=>{
     if(e.dead)return;
@@ -1211,6 +1241,7 @@ function fire(side){
       if(st.crew){const ck=Math.max(1,Math.round(P.guns*st.crew*(0.6+vrng()*0.7)));e.crew=Math.max(1,e.crew-ck);if(st.id==="grape")e.grapeHits=(e.grapeHits||0)+1;}
       if(st.burn)e.burn=Math.max(e.burn||0,st.burn);
       puff(e.x,13,e.y,st.id==="fire"?"#ff8a3a":"#ffb070",7,2.6,14,10,0.7);
+      boom(e.x,17,e.y,"impact",0,0,1,false);
       floatTxt(e.x,26,e.y,(rm>1?"UP-ROLL ":"")+st.name.split(" ")[0]+" -"+Math.round(dm),"#ffd9a0");
       if(e.hull<=0&&!e.dead)sinkEnemy(e);
     }
@@ -1229,8 +1260,10 @@ function consortFire(){
     balls.push({x:cs.x,y:11,z:cs.y,vx:bvx,vy:bvy,vz:bvz,foe:false});cvx+=bvx;cvy+=bvy;cvz+=bvz;}
   recordShot(cs.x,11,cs.y,cvx/4,cvy/4,cvz/4,"round",false);
   puff(cs.x,12,cs.y,"#e9e2d2",5,2.6,9,4,0.8);
+  boom(cs.x,12,cs.y,"muzzle",Math.cos(base),Math.sin(base),0.7,false);
   if(vrng()<0.55){const dm=P.guns*3.2*(0.7+vrng()*0.6);tgt.hull-=dm;
     puff(tgt.x,13,tgt.y,"#ffb070",5,2.2,12,9,0.6);
+    boom(tgt.x,17,tgt.y,"impact",0,0,0.8,false);
     floatTxt(tgt.x,24,tgt.y,"CONSORT -"+Math.round(dm),"#cfe8d8");
     if(tgt.hull<=0&&!tgt.dead)sinkEnemy(tgt);}
 }
@@ -1292,11 +1325,13 @@ function enemyFire(e){
     balls.push({x:sx,y:11,z:sz,vx:bvx,vy:bvy,vz:bvz,foe:true});evx+=bvx;evy+=bvy;evz+=bvz;}
   recordShot(sx,11,sz,evx/4,evy/4,evz/4,"round",true);
   puff(sx,12,sz,"#e9e2d2",6,3,10,4,0.9);
+  boom(sx,12,sz,"muzzle",Math.cos(base),Math.sin(base),0.7,true);
   sfx(110,.3,"sawtooth",.12);
   const dm=e.pow*(0.6+vrng()*0.5);P.hull=clamp(P.hull-dm,0,100);
   if(P.hull<55)P.flood=clamp(P.flood+5,0,100);
   P.sailsHp=clamp(100-(100-P.hull)*0.7,0,100);
   puff(P.x,12,P.y,"#ffb070",6,2.4,12,9,0.7);
+  boom(P.x,13,P.y,"impact",0,0,0.9,true);
   floatTxt(P.x,28,P.y,"-"+Math.round(dm),"#ff9a80");
   shake=Math.max(shake,3.5);
   if(P.hull<=0)endGame(false);
@@ -1874,6 +1909,72 @@ function drawFx(){
       }
       if(!shotMode&&!sx2.splashed){sx2.splashed=true;splash(sx2.fx,sx2.fz,true);}
     }
+  }
+  /* v7.3.2 explosions over the arcs: a radial-gradient fireball with a hot
+     core, seeded starburst spikes, an expanding smoke ring, and - where a
+     shot strikes home - a dark smoke bloom and debris flecks. Every random-
+     looking choice derives from the boom's position seed, so the frozen
+     dossier frame blooms identically on every render. */
+  booms=booms.filter(b=>shotMode||nowS-b.wall<(b.kind==="muzzle"?0.35:0.6));
+  for(const b of booms){
+    const dur=b.kind==="muzzle"?0.35:0.6;
+    const age=shotMode?b.frz:nowS-b.wall;
+    const p=age/dur;if(p<0||p>1)continue;
+    const cp=project(b.x,b.y,b.z),cp2=project(b.x+10,b.y,b.z);
+    if(!cp||!cp2)continue;
+    const pxu=Math.max(0.4,Math.hypot(cp2.x-cp.x,cp2.y-cp.y)/10);
+    const RW=(b.kind==="muzzle"?12:27)*b.s*pxu;
+    const grow=1-Math.pow(1-Math.min(p*1.6,1),3);
+    const R=RW*(0.30+0.70*grow);
+    const fade=Math.pow(1-p,0.65);
+    let ux=1,uy=0;
+    if(b.dx||b.dz){const dp=project(b.x+b.dx*20,b.y,b.z+b.dz*20);
+      if(dp){const l=Math.hypot(dp.x-cp.x,dp.y-cp.y)||1;ux=(dp.x-cp.x)/l;uy=(dp.y-cp.y)/l;}}
+    c.save();if(b.foe)c.globalAlpha=0.9;
+    /* smoke ring, swelling past the fireball and thinning as it goes */
+    c.strokeStyle="rgba(52,40,30,"+(0.50*fade)+")";
+    c.lineWidth=Math.max(1.5,RW*0.16*(1-p*0.6));
+    c.beginPath();c.ellipse(cp.x,cp.y,R*1.3,R*1.3*0.62,0,0,TAU);c.stroke();
+    /* starburst spikes: they leap out early, then drag back into the smoke */
+    const spk=b.kind==="muzzle"?10:12;
+    const ext=p<0.35?p/0.35:1-(p-0.35)/0.65*0.55;
+    for(let k=0;k<spk;k++){
+      const h1=Math.abs(Math.sin(b.seed*7.1+k*2.39));
+      const a=b.seed+k*(TAU/spk)+(h1-0.5)*0.35;
+      const L=R*(1.15+0.75*h1)*ext;
+      const gx=cp.x+Math.cos(a)*L,gy=cp.y+Math.sin(a)*L*0.78;
+      c.strokeStyle="rgba(214,92,26,"+(0.75*fade)+")";c.lineWidth=Math.max(2,R*0.13);
+      c.beginPath();c.moveTo(cp.x,cp.y);c.lineTo(gx,gy);c.stroke();
+      c.strokeStyle="rgba(255,196,84,"+(0.90*fade)+")";c.lineWidth=Math.max(1.2,R*0.06);
+      c.beginPath();c.moveTo(cp.x,cp.y);c.lineTo(gx,gy);c.stroke();
+    }
+    /* the fireball itself: white-hot heart, gold body, ember edge; a muzzle
+       blast stretches along the line of fire, an impact stays round */
+    const fg=c.createRadialGradient(cp.x,cp.y,1,cp.x,cp.y,R);
+    fg.addColorStop(0,"rgba(255,246,214,"+(0.98*fade)+")");
+    fg.addColorStop(0.35,"rgba(255,196,84,"+(0.95*fade)+")");
+    fg.addColorStop(0.7,"rgba(240,110,32,"+(0.85*fade)+")");
+    fg.addColorStop(1,"rgba(178,52,20,0)");
+    c.fillStyle=fg;
+    c.beginPath();
+    if(b.kind==="muzzle")c.ellipse(cp.x,cp.y,R*1.3,R*0.85,Math.atan2(uy,ux),0,TAU);
+    else c.ellipse(cp.x,cp.y,R,R*0.85,0,0,TAU);
+    c.fill();
+    if(b.kind==="impact"){
+      /* dark smoke bloom swelling up off the hull */
+      c.fillStyle="rgba(38,30,24,"+(0.42*(1-p))+")";
+      c.beginPath();c.ellipse(cp.x,cp.y-R*(0.35+0.55*p),R*(0.55+0.6*p),R*(0.40+0.45*p),0,0,TAU);c.fill();
+      /* debris flecks: flung wide early, drooping as the bloom ages */
+      for(let k=0;k<12;k++){
+        const h1=Math.abs(Math.sin(b.seed*3.7+k*1.93)),h2=Math.abs(Math.cos(b.seed*5.3+k*2.71));
+        const a=b.seed+k*(TAU/12)+(h1-0.5)*0.5;
+        const dd=R*(0.35+1.25*h1)*Math.min(p*2.2,1);
+        const fx2=cp.x+Math.cos(a)*dd,fy2=cp.y+Math.sin(a)*dd*0.7-R*0.5*h2*p+R*0.9*p*p;
+        c.fillStyle=k%3?"rgba(43,32,24,"+(0.85*fade)+")":"rgba(255,150,60,"+(0.9*fade)+")";
+        c.beginPath();c.arc(fx2,fy2,Math.max(1.1,R*0.05*(1-h1*0.5)),0,TAU);c.fill();
+      }
+    }
+    c.restore();
   }
   let tgt=null,bd=1e9;
   const all=G.galleon&&!G.galleon.dead?enemies.concat([G.galleon]):enemies;
