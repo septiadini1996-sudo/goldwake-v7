@@ -125,5 +125,5 @@ Ports:
 - `shots.json`, `README.md`, `REPORT.md` — counts corrected to 92.
 - `REPORT-v71.md` — this file.
 
-Commit: **(filled in after push — see git log on top of b97c34d)**.
+Commit: **7fbafcda35c0c30a33d1d28454fa59929eab4d82** (on top of b97c34d).
 Play: https://septiadini1996-sudo.github.io/goldwake-v7/game/
