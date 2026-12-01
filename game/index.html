@@ -106,10 +106,10 @@
   .bbtn .k{background:#16283f;color:#f4e8c8;font-size:12px;padding:1px 7px;margin-left:8px}
   /* ---------- cover overlay (shot 1) ---------- */
   #coverOv{position:absolute;inset:0;z-index:8;pointer-events:none;text-align:center}
-  #coverOv h1{font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:86px;color:#f7ead0;-webkit-text-stroke:3px #16283f;text-shadow:0 5px 0 rgba(22,40,63,.9);letter-spacing:.01em;margin-top:52px;line-height:.95}
+  #coverOv h1{font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:74px;color:#f7ead0;-webkit-text-stroke:3px #16283f;text-shadow:0 5px 0 rgba(22,40,63,.9);letter-spacing:.01em;margin-top:52px;line-height:.95}
   #coverOv .csub{display:inline-block;background:#16283f;color:#f4e8c8;font-size:19px;font-weight:800;letter-spacing:.1em;padding:5px 20px;margin-top:8px}
   #coverOv .ltag{display:inline-block;background:#c23a24;color:#fff;font-size:17px;font-weight:800;letter-spacing:.08em;padding:5px 16px;margin-top:300px}
-  #featsLine{position:absolute;left:50%;transform:translateX(-50%);bottom:262px;width:auto;white-space:nowrap;background:#16283f;border:2px solid #f2a93b;padding:4px 16px;font-size:15.5px;font-weight:800;letter-spacing:.08em;color:#ffd76a;z-index:20}
+  #featsLine{position:absolute;left:50%;margin-left:-445px;bottom:262px;width:auto;white-space:nowrap;background:#16283f;border:2px solid #f2a93b;padding:4px 16px;font-size:15.5px;font-weight:800;letter-spacing:.08em;color:#ffd76a;z-index:20}
   /* ---------- chart overlay (shot 2) ---------- */
   #chartOv{position:absolute;inset:0;z-index:8;pointer-events:none}
   #chartOv h1{position:absolute;left:26px;top:50px;font-family:'Arial Black','Archivo Black',Impact,'DejaVu Sans',sans-serif;font-size:43px;letter-spacing:.01em;color:#16283f;text-shadow:0 1px 0 #f4e8c8}
@@ -1989,7 +1989,7 @@ function updateCamera(dt){
     camPos=eye;camTgt=tgt;return;
   }
   if(camMode==="chart"){camPos=[4800,5270,3648];camTgt=[4800,0,1300];return;}
-  if(camMode==="shot1"){camPos=[5445,64,682];camTgt=[5780,22,516];return;}
+  if(camMode==="shot1"){camPos=[5515,58,660];camTgt=[5700,6,510];return;}
   if(camMode==="end"){
     const a=shotMode?2.2:performance.now()/14000;
     eye=[P.x+Math.cos(a)*265,118,P.y+Math.sin(a)*265];tgt=[P.x,14,P.y];fast=shotMode;
@@ -2094,7 +2094,7 @@ function runShot(n){
     ["blood","prize","sharp","dead","ports"].forEach(id=>G.feats[id]=1);
     PORTS.forEach((p,i)=>{if(i<6)p.made=true;});
     G.dayOverride=9;G.bellsOverride=6;
-    P.gold=34;P.hull=88;P.guns=4;P.x=5600;P.y=500;P.h=-1.47;P.spd=344;P.sail=1;P.sailSet=2;P.sailTgt=1;P.heel=0.42;
+    P.gold=34;P.hull=88;P.guns=4;P.x=5600;P.y=500;P.h=-1.35;P.spd=344;P.sail=1;P.sailSet=2;P.sailTgt=1;P.heel=0.42;
     wind.dir=2.36;wind.spd=14;
     const e=stageEnemy("voc",2,5832,522,-1.2);e.hull=61;
     vrng=mulberry(5001);
