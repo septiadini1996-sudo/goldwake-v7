@@ -129,3 +129,5 @@ the fragment stage; link verified and all frames re-rendered after.
 - `REPORT-v72.md` — this file.
 
 Play: https://septiadini1996-sudo.github.io/goldwake-v7/game/
+
+Commit: **caca46d31c8cd028885fa99b0fa2ec797078d3e8** (on top of d83716d).
