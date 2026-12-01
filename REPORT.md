@@ -106,4 +106,4 @@ with all end-report elements (manifest, legs, ladder, tiles, 30,408 S) on it.
    https://make.fun/bounty/best-pirate-game-20261130-1000 + topic `makefun`;
    enable Pages and verify
    https://septiadini1996-sudo.github.io/goldwake-v7/game/ returns HTTP 200.
-   Commit sha: **pending** (recorded here once the parent completes the push).
+   Commit sha: **e9c7980c6f38e9229fc3d58c8aaa38bb3a38030e** (initial commit; pushed by the parent 2026-12-01).
