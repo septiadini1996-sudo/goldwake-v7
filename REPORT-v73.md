@@ -138,5 +138,5 @@ All v7.2 systems, counts and features stand (28 ports, 144 isles, 9 waters,
   sizes **242,489 / 221,799 / 180,785 / 192,648 bytes**, all ≤ 262,144.
   (The chart frame is rendered at JPEG quality 85 — at 90 it intermittently
   exceeded the cap by a few KB depending on animated details.)
-- Commit: see git log (this report ships with the build commit).
+- Build commit: **8524693e95ee2c661b5757e104ae8640e054401e** (on top of v7.2's d8ea0ca).
 - Play: https://septiadini1996-sudo.github.io/goldwake-v7/game/
