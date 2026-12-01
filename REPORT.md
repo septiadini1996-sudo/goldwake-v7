@@ -21,7 +21,7 @@ fire window, dotted shot arc, grid coordinates on the water and the mini-chart).
 |---|---|
 | 28 ports | grep `{name:"…",x:…,y:…,region:…}` in game/index.html = **28** |
 | 9 waters | REGIONS entries = **9** |
-| 144 isles | 12 named + procedural scatter to `ISLANDS.length<144`; deterministic replica of the scatter (mulberry seed 987123, same constants) reaches **144 in 1,697 attempts** |
+| 92 isles | 12 named + procedural scatter to `ISLANDS.length<92` (v7.1 re-scatter: r 22–48, ≥72 units of open water between every pair of shores; verified by running the game's own scatter code — exactly **92**, min edge gap 72.0, min navigable gap between grounding discs 82.4). v7 originally shipped 144; see REPORT-v71.md |
 | 12 captains | CAPTAINS entries = **12** (grep bounty+cls = 18 incl. lords; lords counted separately) |
 | 6 sea lords | SEALORDS entries / `cls:11` = **6** |
 | 12 ship classes | SHIPCLASSES array entries = **12** |
@@ -92,7 +92,8 @@ with all end-report elements (manifest, legs, ladder, tiles, 30,408 S) on it.
 1. **Re-render the 4 frames.** After the visual pass, a replica check proved
    the first scatter constants jammed at 87 isles, so the scatter constants
    were fixed in code (isle radius 28–64, spacing +12, port exclusion 185,
-   start exclusion 210 → replica reaches exactly 144). The frames currently in
+   start exclusion 210 → replica reaches exactly 144; v7 record — the scatter
+   was replaced again in v7.1, see REPORT-v71.md). The frames currently in
    `screenshots/` predate that one fix. Re-render with the same recipe
    (serve the folder, headless Chromium, `?shot=1..4`, wait for
    `window.__shotReady`, save as screenshots/1-broadside.jpg, 2-chart.jpg,

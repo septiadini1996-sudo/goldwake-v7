@@ -270,7 +270,7 @@
     <div id="galleonTag" class="hidden"></div>
     <div id="wantedBox"></div>
     <div id="bigNums"></div>
-    <div id="capStrip">28 PORTS &middot; 144 ISLES &middot; 9 WATERS &middot; 78 COMMISSIONS &middot; 6 SHOT TYPES &middot; 12 SHIP CLASSES &middot; 12 NAMED CAPTAINS &middot; 6 SEA LORDS &middot; 6 TREASURE CHARTS BY BEARINGS &middot; 4 OFFICERS &middot; 4 POWERS</div>
+    <div id="capStrip">28 PORTS &middot; 92 ISLES &middot; 9 WATERS &middot; 78 COMMISSIONS &middot; 6 SHOT TYPES &middot; 12 SHIP CLASSES &middot; 12 NAMED CAPTAINS &middot; 6 SEA LORDS &middot; 6 TREASURE CHARTS BY BEARINGS &middot; 4 OFFICERS &middot; 4 POWERS</div>
   </div>
 
   <div id="portPanel" class="panel hidden">
@@ -381,10 +381,10 @@
     <h1>GOLDWAKE</h1>
     <h2>THE BANDA RUN &middot; BANDA SEA 1667 &middot; IN FULL 3D</h2>
     <div class="panel" id="titleCard">
-      <p><b>The mission:</b> carry <b>40 bars of gold</b> — cargo and ballast in one — across a 3D sea of <b>28 ports and 144 isles</b> in nine living waters to <b>Banda Neira</b> before the storm closes in. Fight or board the twelve captains and six sea lords who hunt you, answer 78 commissions in order, raise six treasures by their bearings, and climb seven ranks of notoriety.</p>
+      <p><b>The mission:</b> carry <b>40 bars of gold</b> — cargo and ballast in one — across a 3D sea of <b>28 ports and 92 isles</b> in nine living waters to <b>Banda Neira</b> before the storm closes in. Fight or board the twelve captains and six sea lords who hunt you, answer 78 commissions in order, raise six treasures by their bearings, and climb seven ranks of notoriety.</p>
       <div class="cols">
         <div><b>SAIL</b><br>W/S sails &middot; A/D rudder<br>Q/E broadsides &middot; T shot<br>F board &middot; X treasure<br>B bribe 6 gold &middot; G jettison</div>
-        <div><b>THE SEA</b><br>28 ports &middot; 144 isles &middot; 9 waters<br>12 captains &middot; 6 sea lords<br>12 ship classes &middot; 6 shot types<br>78 commissions &middot; 4 officers</div>
+        <div><b>THE SEA</b><br>28 ports &middot; 92 isles &middot; 9 waters<br>12 captains &middot; 6 sea lords<br>12 ship classes &middot; 6 shot types<br>78 commissions &middot; 4 officers</div>
         <div><b>BEWARE</b><br>Every water has a temper:<br>fog, tides, squalls, ash and<br>swell all sail against you.</div>
       </div>
     </div>
@@ -517,18 +517,23 @@ const TREASURES=[
   {name:"THE RAJA'S WAR CHEST",x:2900,y:1520,worth:1300},
   {name:"THE LOST NUTMEG LEDGER",x:1500,y:350,worth:650}
 ];
-/* ---- procedural isles: 132 more, deterministic scatter (total isles 144) ---- */
+/* ---- procedural isles: 80 more, deterministic scatter (total isles 92) ----
+   v7.1 open-water rule (Cio's playtest: the 144-isle sea was too crowded to sail):
+   every pair of isles keeps at least 72 units of open water between their shores,
+   scattered isles are smaller (r 22-48), and the water around the start, the
+   destination and every treasure stays clear, so a ship can sail anywhere. */
 {
   const irng=mulberry(987123);
   const used=new Set(ISLANDS.map(s2=>s2.name));
   const PRE=["Aru","Bara","Cina","Damar","Eka","Fani","Gita","Halm","Ira","Jala","Kaba","Lima","Moa","Nila","Obi","Pala","Raja","Sela","Tala","Uma","Weda","Yam","Zeta","Nusa","Piru","Sawa","Tifu","Wama","Lela","Kisu"];
   const CATS=["ISLAND","ROCK","ISLET","SANDBAR","CORAL REEF"];
   let guard=0;
-  while(ISLANDS.length<144&&guard++<6000){
-    const x=130+irng()*3040,y=130+irng()*1690,r=28+irng()*36;
-    if(dist(x,y,START.x,START.y)<210||dist(x,y,PORT.x,PORT.y)<210)continue;
+  while(ISLANDS.length<92&&guard++<8000){
+    const x=120+irng()*3060,y=120+irng()*1710,r=22+irng()*26;
+    if(dist(x,y,START.x,START.y)<260||dist(x,y,PORT.x,PORT.y)<260)continue;
     if(PORTS.some(pp=>dist(x,y,pp.x,pp.y)<185))continue;
-    if(ISLANDS.some(ss=>dist(x,y,ss.x,ss.y)<ss.r+r+12))continue;
+    if(TREASURES.some(tt=>dist(x,y,tt.x,tt.y)<170))continue;
+    if(ISLANDS.some(ss=>dist(x,y,ss.x,ss.y)<ss.r+r+72))continue;
     const cat=CATS[ISLANDS.length%5];
     let nm="",tr=0;
     do{nm=PRE[Math.floor(irng()*PRE.length)]+" "+PRE[Math.floor(irng()*PRE.length)];tr++;}while(used.has(nm)&&tr<9);
@@ -836,15 +841,41 @@ function buildIslandMesh(isl){
   for(let i=0;i<NS;i++){const i2=(i+1)%NS;b.tri(I,topC,pt(NR-1,i),pt(NR-1,i2),isl.cat==="ISLAND"?dark:rock);}
   b.cyl(I,isl.x,-0.6,isl.y,R*1.14,R*1.26,2.6,18,sand,false);
   if(isl.cat==="ISLAND"||isl.cat==="ISLET"){
-    const nt=6+Math.floor(r()*4);
+    // v7.1 dressing: more palms (scaled to the isle), grass tufts, boulders on the shore
+    const pf=clamp(R/64,0.62,1.1);
+    const nt=9+Math.floor(r()*5);
     for(let t=0;t<nt;t++){
       const a=r()*TAU,rr=R*(0.3+r()*0.4),tx=isl.x+Math.cos(a)*rr,tz=isl.y+Math.sin(a)*rr;
       const ty=H*Math.pow(1-rr/R,1.45)*0.92;
-      b.cyl(I,tx,ty+4,tz,0.9,1.2,9,5,C("#6d4c2f"));
-      b.cyl(I,tx,ty+11,tz,0.2,7.5,5,6,C("#3f7031"));
+      b.cyl(I,tx,ty+4*pf,tz,0.9*pf,1.2*pf,9*pf,5,C("#6d4c2f"));
+      b.cyl(I,tx,ty+11*pf,tz,0.2,7.5*pf,5*pf,6,C("#3f7031"));
+    }
+    for(let t=0;t<7;t++){
+      const a=r()*TAU,rr=R*(0.25+r()*0.55),tx=isl.x+Math.cos(a)*rr,tz=isl.y+Math.sin(a)*rr;
+      const ty=H*Math.pow(1-rr/R,1.45)*0.94;
+      b.cyl(I,tx,ty+1.4*pf,tz,0.15,1.7*pf,3*pf,5,C("#5c8a42"));
+    }
+    for(let t=0;t<3;t++){
+      const a=r()*TAU,rr=R*0.82,tx=isl.x+Math.cos(a)*rr,tz=isl.y+Math.sin(a)*rr;
+      b.sph(I,tx,0.8,tz,(2.2+r()*2.4)*pf,dark,6,4);
     }
   }
-  if(isl.cat==="CORAL REEF"){for(let t=0;t<6;t++){const a=r()*TAU,rr=R*(0.3+r()*0.6);b.cyl(I,isl.x+Math.cos(a)*rr,0.5,isl.y+Math.sin(a)*rr,1,4+r()*4,3,5,C("#0d5a66"));}}
+  if(isl.cat==="ROCK"){
+    for(let t=0;t<5;t++){
+      const a=r()*TAU,rr=R*(0.3+r()*0.45),tx=isl.x+Math.cos(a)*rr,tz=isl.y+Math.sin(a)*rr;
+      const ty=H*Math.pow(1-rr/R,1.45)*0.88;
+      b.sph(I,tx,ty,tz,2.6+r()*3.6,(t%2?dark:rock),6,4);
+    }
+  }
+  if(isl.cat==="SANDBAR"){
+    for(let t=0;t<3;t++){
+      const a=r()*TAU,rr=R*(0.3+r()*0.4);
+      const wm=mMul(mTrans(isl.x+Math.cos(a)*rr,1.6,isl.y+Math.sin(a)*rr),mRotY(r()*TAU));
+      b.box(wm,0,0,0,7+r()*4,1.1,1.4,C("#8a7154"));
+    }
+    for(let t=0;t<2;t++){const a=r()*TAU,rr=R*0.85;b.cyl(I,isl.x+Math.cos(a)*rr,0.4,isl.y+Math.sin(a)*rr,0.8,3.4,2.6,5,C("#0d5a66"));}
+  }
+  if(isl.cat==="CORAL REEF"){for(let t=0;t<9;t++){const a=r()*TAU,rr=R*(0.3+r()*0.6);b.cyl(I,isl.x+Math.cos(a)*rr,0.5,isl.y+Math.sin(a)*rr,1,4+r()*4,3,5,t%3?C("#0d5a66"):C("#b06a7a"));}}
   return b.build();
 }
 function buildPortMesh(p,isPost,isFinal){
@@ -870,13 +901,27 @@ function buildPortMesh(p,isPost,isFinal){
     const w=11+r()*7,hh=7+r()*4;
     b.box(I,hx,8+hh/2,hz,w,hh,w*0.8,wall);
     const rm=mMul(mTrans(hx,8+hh+2.6,hz),mRotY(Math.PI/4));
-    b.cyl(rm,0,0,0,0.01,w*0.78,5.2,4,roof);
+    b.cyl(rm,0,0,0,0.01,w*0.78,5.2,4,i%2?roof:C("#7a3b2e"));
     b.box(I,hx,8+1.6,hz,3,3.4,0.7,C("#4a3421"));
   }
   b.box(I,p.x+dx*64,10,p.y+dz*64,1.8,15,1.8,wood);
   const cm2=mMul(mTrans(p.x+dx*57,17,p.y+dz*57),mRotY(dirA));
   b.box(cm2,0,0,0,17,1.4,1.4,wood);
-  for(let bI=0;bI<3;bI++)b.cyl(I,p.x+14+bI*4,9.5,p.y-12,1.5,1.5,3.2,6,dk);
+  for(let bI=0;bI<5;bI++)b.cyl(I,p.x+14+bI*4,9.5,p.y-12,1.5,1.5,3.2,6,dk);
+  // v7.1 port dressing: crates by the barrels, a second crane, lantern posts on the dock, a moored boat
+  b.box(I,p.x+30,9.6,p.y-12,3.4,3.2,3.4,dk);b.box(I,p.x+30,12.6,p.y-12,2.6,2.6,2.6,wood);
+  b.box(I,p.x+dx*96,10,p.y+dz*96,1.8,15,1.8,wood);
+  const cm3=mMul(mTrans(p.x+dx*103,17,p.y+dz*103),mRotY(dirA+Math.PI));
+  b.box(cm3,0,0,0,17,1.4,1.4,wood);
+  for(let s=0;s<3;s+=2){
+    const lx=p.x+dx*(70+s*16)-dz*7,lz=p.y+dz*(70+s*16)+dx*7;
+    b.cyl(I,lx,5.4,lz,0.42,0.42,6.4,5,wood);b.sph(I,lx,9.1,lz,1.05,C("#ffd76a"),6,5);
+  }
+  const btm=mMul(mTrans(p.x+dx*112,0,p.y+dz*112),mRotY(-dirA));
+  b.box(btm,0,1.1,0,11,1.0,3.6,wood);
+  b.box(btm,0,2.0,-1.8,11,1.8,0.5,dk);b.box(btm,0,2.0,1.8,11,1.8,0.5,dk);
+  b.box(btm,-4.6,2.0,0,1.2,1.8,3.2,dk);b.box(btm,4.6,2.0,0,1.2,1.8,3.2,dk);
+  b.cyl(btm,0,4.6,0,0.22,0.3,7.5,4,wood);
   if(isFinal){ // the fort of Banda Neira
     b.cyl(I,p.x+42,20,p.y+30,4.2,6.2,26,8,wall);
     b.cyl(I,p.x+42,26,p.y+30,4.4,4.4,4,8,C("#b3341f"));
@@ -909,6 +954,23 @@ function buildShipMesh(hullCol,sailCol,accentCol){
     b.quad(I,[A[0],A[2]-1.6,-A[1]-0.15],[B[0],B[2]-1.6,-B[1]-0.15],[B[0],B[2]-3.1,-B[1]-0.15],[A[0],A[2]-3.1,-A[1]-0.15],gold); // stripe P
     b.quad(I,[A[0],A[2]-3.1,A[1]+0.15],[B[0],B[2]-3.1,B[1]+0.15],[B[0],B[2]-1.6,B[1]+0.15],[A[0],A[2]-1.6,A[1]+0.15],gold);   // stripe S
   }
+  // v7.1 sealed ends (Cio's playtest: the hull showed holes). The section loft left both ends open:
+  // the stern section is 21 wide with no transom, and the bow section a 2.4-wide slot with no cap,
+  // so from astern or ahead you saw straight into the hull. Both are now closed with solid faces.
+  b.quad(I,[-34,11,-10.5],[-34,3.5,-10.5],[-34,3.5,10.5],[-34,11,10.5],hull); // transom
+  b.quad(I,[35,11.5,-1.2],[35,11.5,1.2],[35,6.5,1.2],[35,6.5,-1.2],hull);     // bow cap
+  // transom dressing: gold trim frame, a row of five lit gallery windows, name board, rudder
+  b.box(I,-34.35,11.15,0,0.7,0.9,21.8,gold);
+  b.box(I,-34.35,3.6,0,0.7,0.9,21.8,gold);
+  b.box(I,-34.35,7.3,-10.65,0.7,8.4,0.9,gold);
+  b.box(I,-34.35,7.3,10.65,0.7,8.4,0.9,gold);
+  for(let wI=0;wI<5;wI++)b.box(I,-34.4,8.7,-8+wI*4,0.5,2.1,2.6,C("#ffd76a"));
+  b.box(I,-34.4,5.1,0,0.5,1.5,11.5,dark);
+  b.box(I,-35.1,1.7,0,2.4,5.6,0.8,dark);            // rudder, down into the water
+  b.box(I,-34.2,4.6,0,1.6,1.1,1.1,wood);            // rudder head
+  // two more stern lanterns at the transom quarters (the centre lantern sits on the castle below)
+  b.box(I,-34.7,12.2,-9.8,1.0,2.6,1.0,dark);b.sph(I,-34.7,13.9,-9.8,1.35,gold,6,5);
+  b.box(I,-34.7,12.2,9.8,1.0,2.6,1.0,dark);b.sph(I,-34.7,13.9,9.8,1.35,gold,6,5);
   b.box(I,-30,13.5,0,13,5.5,11,dark);            // stern castle
   b.box(I,-30,17,0,10,1.6,8,gold);
   for(let wI=0;wI<3;wI++)b.box(I,-33+wI*3.4,13.8,-5.7,1.8,2.2,0.4,C("#ffd76a"));
@@ -924,8 +986,11 @@ function buildShipMesh(hullCol,sailCol,accentCol){
     b.cyl(mMul(mTrans(x,y2,0),mRotX(Math.PI/2)),0,0,0,0.4,0.4,sw*1.34,5,wood);
     const s1=mMul(mTrans(x+0.6,(y1+y2)/2,0),mRotY(Math.PI/2));
     b.plane(s1,sw*1.6,y2-y1-2,2.6,sail,5);
+    // v7.1 sail seams: dark stitching bands that follow the belly of the sail
+    for(const so of [-0.25,0,0.25])b.plane(mMul(s1,mTrans(0,so*(y2-y1-2),0.16)),sw*1.6,0.55,2.6,dark,5);
     const s2=mMul(mTrans(x+0.6,9+h+3.4,0),mRotY(Math.PI/2));
     b.plane(s2,sw*1.26,9+h*0.30-(9+h*0.94)-1,2.0,sail,5);
+    for(const so of [-8,0,8])b.plane(mMul(s2,mTrans(0,so,0.16)),sw*1.26,0.55,2.0,dark,5);
     // lateen yard, pinisi style: long diagonal spar + triangular sail aft of the mast
     const lm=mMul(mMul(mTrans(x,9+h*0.55,0),mRotZ(0.62)),mRotY(0));
     b.cyl(lm,0,0,0,0.4,0.4,sw*2.2,5,wood);
@@ -941,18 +1006,33 @@ function buildShipMesh(hullCol,sailCol,accentCol){
   // crew dots along the deck
   const r=mulberry(7);
   for(let i=0;i<16;i++){const cx=-26+r()*52;b.sph(I,cx,11.6,(r()-0.5)*9,1.15,i%3?cream:acc,5,4);}
-  // gunports
-  for(let gI=0;gI<4;gI++){b.box(I,-14+gI*11,6.4,-15.6,3.4,2.6,0.5,dark);b.box(I,-14+gI*11,6.4,15.6,3.4,2.6,0.5,dark);}
+  // gunports, each with its lid swung up and the muzzle poking out (v7.1 detail)
+  for(let gI=0;gI<4;gI++){const gx=-14+gI*11;
+    b.box(I,gx,6.4,-15.6,3.4,2.6,0.5,dark);b.box(I,gx,6.4,15.6,3.4,2.6,0.5,dark);
+    const lidP=mMul(mTrans(gx,7.7,-15.85),mRotX(-0.95));b.box(lidP,0,1.3,0,3.4,2.6,0.35,hull);
+    const lidS=mMul(mTrans(gx,7.7,15.85),mRotX(0.95));b.box(lidS,0,1.3,0,3.4,2.6,0.35,hull);
+    b.cyl(mMul(mTrans(gx,6.4,-16.3),mRotX(Math.PI/2)),0,0,0,0.55,0.55,2.6,6,dark);
+    b.cyl(mMul(mTrans(gx,6.4,16.3),mRotX(Math.PI/2)),0,0,0,0.55,0.55,2.6,6,dark);}
   // v7 detail: rigging, stern lantern, figurehead, deck cargo, rails, stern-castle crew
   function rig(x1,y1,x2,y2){const len=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);
     const m=mMul(mTrans((x1+x2)/2,(y1+y2)/2,0),mRotZ(a-Math.PI/2));b.cyl(m,0,0,0,0.13,0.13,len,3,dark);}
   rig(9,56,44,20);rig(9,56,-34,17);rig(-15,46,44,20);rig(-15,46,-34,17);rig(9,56,-15,46);rig(9,40,-15,34);
+  // v7.1 shrouds: real 3D lines from each masthead down to both rails, and stays to the bow rail
+  function rig3(x1,y1,z1,x2,y2,z2){const dx=x2-x1,dy=y2-y1,dz=z2-z1,len=Math.hypot(dx,dy,dz);
+    const m=mMul(mTrans((x1+x2)/2,(y1+y2)/2,(z1+z2)/2),mMul(mRotY(Math.atan2(dz,-dx)),mRotZ(Math.acos(clamp(dy/len,-1,1)))));
+    b.cyl(m,0,0,0,0.13,0.13,len,3,dark);}
+  rig3(9,53,0,20,12.6,-10.6);rig3(9,53,0,20,12.6,10.6);rig3(9,53,0,-2,12.6,-10.6);rig3(9,53,0,-2,12.6,10.6);
+  rig3(9,53,0,33,12.6,-6);rig3(9,53,0,33,12.6,6);
+  rig3(-15,43.5,0,-4,12.6,-10.6);rig3(-15,43.5,0,-4,12.6,10.6);rig3(-15,43.5,0,-26,12.6,-10.6);rig3(-15,43.5,0,-26,12.6,10.6);
   b.box(I,-36.5,15.5,0,1.2,3.4,1.2,dark);b.sph(I,-36.5,17.8,0,1.5,gold,6,5);
   const fhm=mMul(mTrans(36.5,11.5,0),mRotZ(1.15));b.cyl(fhm,0,0,0,0.05,1.7,6.5,5,gold);
   for(let bI=0;bI<3;bI++)b.cyl(I,-8+bI*3.4,11.8,-6.5,1.5,1.5,3.2,6,wood);
   b.box(I,14,11.6,6.5,4.4,3,4.4,wood);b.box(I,14,14.4,6.5,3.4,2.4,3.4,C("#8a6238"));
-  for(let rI=0;rI<10;rI++){b.box(I,-27+rI*6.4,11.4,-10.6,0.55,2.2,0.55,dark);b.box(I,-27+rI*6.4,11.4,10.6,0.55,2.2,0.55,dark);}
+  for(let rI=0;rI<14;rI++){b.box(I,-28.5+rI*4.6,11.4,-10.6,0.55,2.2,0.55,dark);b.box(I,-28.5+rI*4.6,11.4,10.6,0.55,2.2,0.55,dark);}
   b.box(I,1.5,12.6,-10.6,62,0.55,0.55,dark);b.box(I,1.5,12.6,10.6,62,0.55,0.55,dark);
+  b.box(I,1.5,11.85,-10.6,62,0.4,0.4,dark);b.box(I,1.5,11.85,10.6,62,0.4,0.4,dark);
+  for(let tI=0;tI<7;tI++)b.box(I,-33.6,11.4,-9+tI*3,0.55,2.2,0.55,dark);
+  b.box(I,-33.6,12.6,0,0.55,0.55,19,dark);
   for(let i=0;i<5;i++){const cx=-24+r()*20;b.sph(I,cx,17.2,(r()-0.5)*6,1.15,i%2?cream:acc,5,4);}
   return b.build();
 }
@@ -1344,7 +1424,8 @@ function update(dt){
     P.x+=Math.cos(P.h)*P.spd*dt;P.y+=Math.sin(P.h)*P.spd*dt;
     G.dist+=Math.abs(P.spd)*dt/1400;
     G.inked.add(clamp(Math.floor(P.x/(WORLD.w/8)),0,7)+8*clamp(Math.floor(P.y/(WORLD.h/8)),0,7));
-    if(Math.abs(P.spd)>60){G.wakeT-=dt;if(G.wakeT<=0){G.wakeT=0.12;puff(P.x-Math.cos(P.h)*36,1.2,P.y-Math.sin(P.h)*36,"#eafcff",2,7,8,0.3,1.1);}}
+    if(Math.abs(P.spd)>60){G.wakeT-=dt;if(G.wakeT<=0){G.wakeT=0.12;puff(P.x-Math.cos(P.h)*36,1.2,P.y-Math.sin(P.h)*36,"#eafcff",2,7,8,0.3,1.1);
+      if(Math.abs(P.spd)>85){puff(P.x+Math.cos(P.h)*38,1.5,P.y+Math.sin(P.h)*38,"#ffffff",2,5,6,0.25,0.9);puff(P.x+Math.cos(P.h)*30,1.1,P.y+Math.sin(P.h)*30,"#eafcff",2,4,5,0.22,0.8);}}}
     P.x=clamp(P.x,60,WORLD.w-60);P.y=clamp(P.y,60,WORLD.h-60);
     /* grounding */
     for(const s of ISLANDS){
@@ -1819,7 +1900,7 @@ function runShot(n){
     $("chartOv").classList.remove("hidden");
     $("bigNums").innerHTML=
       "<div class='bn'><div class='n'>28</div><div class='l'>PORTS</div></div>"+
-      "<div class='bn'><div class='n'>144</div><div class='l'>ISLES</div></div>"+
+      "<div class='bn'><div class='n'>92</div><div class='l'>ISLES</div></div>"+
       "<div class='bn'><div class='n'>78</div><div class='l'>COMMISSIONS</div></div>"+
       "<div class='bn'><div class='n'>12</div><div class='l'>SHIP CLASSES</div></div>"+
       "<div class='bn'><div class='n'><em>18</em></div><div class='l'>HUNTERS WANTED</div></div>"+

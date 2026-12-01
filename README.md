@@ -15,7 +15,11 @@ that never stops.
 ## The run — v7, the whole sea widened
 
 - **28 named ports** across **9 living waters**, from Ambon to Banda Neira —
-  and **144 isles** scattered deterministically between them
+  and **92 isles** scattered deterministically between them, every pair of
+  isles keeping at least 72 units of open water between their shores (v7.1:
+  the sea was re-scattered sparser after a playtest found 144 isles too
+  crowded to sail, and the ship hulls were sealed and dressed — see
+  REPORT-v71.md)
 - **12 named captains** with bounties (500–1,200 doubloons), then **6 sea lords**
   (2,200–3,500) once the captains are spent
 - **12 ship classes**, from a 44-hull perahu mayang to the sea lords' war jong
